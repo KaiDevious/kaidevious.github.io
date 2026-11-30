@@ -30,7 +30,8 @@ function cors(origin, env) {
 function cookie(request, name) {
   const raw = request.headers.get("Cookie") || "";
   const part = raw.split(";").map(v => v.trim()).find(v => v.startsWith(name + "="));
-  if (!part) return "";\n  try { return decodeURIComponent(part.slice(name.length + 1)); } catch (_) { return ""; }
+  if (!part) return "";
+  try { return decodeURIComponent(part.slice(name.length + 1)); } catch (_) { return ""; }
 }
 function b64(bytes) {
   let binary = "";
