@@ -143,7 +143,7 @@ jobs:
             echo
             echo "**Browser URL:** $TUNNEL_URL/vnc.html?autoconnect=true&resize=scale"
             echo
-            echo "Open the URL in the kOS Emulator page's connection field. noVNC will ask for the VNC password stored in the repository secret `KOS_EMULATOR_VNC_PASSWORD`. The password is never printed in logs or this summary."
+            echo "Open the URL in the kOS Emulator page's connection field. noVNC will ask for the VNC password stored in the repository Actions secret named KOS_EMULATOR_VNC_PASSWORD. The password is never printed in logs or this summary."
             echo
             echo "This session expires automatically after 30 minutes. Only one session runs at a time."
           } >> "$GITHUB_STEP_SUMMARY"
