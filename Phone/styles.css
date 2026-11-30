@@ -63,3 +63,6 @@ body[data-theme=light] .sidebar{background:#e9edf4}
 body[data-theme=glass] .sidebar{background:#303946}
 body[data-theme=glass] .card,body[data-theme=glass] .date-card{background:#414b5a}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Keep the optional brightness control scoped to the content column, not the full viewport. */
+.main{filter:brightness(var(--ui-brightness))}
