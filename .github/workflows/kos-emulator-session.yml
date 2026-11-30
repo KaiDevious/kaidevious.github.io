@@ -147,7 +147,8 @@ jobs:
             echo
             echo "This session expires automatically after 30 minutes. Only one session runs at a time."
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "Temporary tunnel is ready. Connection details are in the workflow summary."
+          echo "Temporary tunnel is ready."
+          echo "Browser URL: $TUNNEL_URL/vnc.html?autoconnect=true&resize=scale"
 
       - name: Keep Android session alive for 30 minutes
         run: |
