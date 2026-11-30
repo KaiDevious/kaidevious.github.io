@@ -3,6 +3,18 @@
 const API=(window.KOS_MAIL_CONFIG&&window.KOS_MAIL_CONFIG.workerBaseUrl||"").replace(/\/$/,"")+"/api",MAX_ATTACHMENTS=25*1024*1024;
 let connected=false,currentMessage=null,composeContext=null;
 const $=id=>document.getElementById(id);
+const settingsDialog=$("settings-dialog");
+$("settings-open").addEventListener("click",()=>{
+  try{
+    if(typeof settingsDialog.showModal==="function") settingsDialog.showModal();
+    else settingsDialog.setAttribute("open","");
+  }catch(_){settingsDialog.setAttribute("open","");}
+});
+settingsDialog.querySelectorAll('[value="cancel"]').forEach(button=>button.addEventListener("click",event=>{
+  event.preventDefault();
+  if(typeof settingsDialog.close==="function"){try{settingsDialog.close();}catch(_){settingsDialog.removeAttribute("open");}}
+  else settingsDialog.removeAttribute("open");
+}));
 const toast=message=>{const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),6000)};
 const status=message=>{const el=$("toast");clearTimeout(toast.timer);el.textContent=message;el.classList.add("show")};
 const clearStatus=()=>{clearTimeout(toast.timer);$("toast").classList.remove("show")};
@@ -69,7 +81,7 @@ async function playMusic(){try{stopMusic(false);musicUsingUpload=localStorage.ge
 function stopMusic(update=true){if(musicAudio){musicAudio.pause();musicAudio.currentTime=0}stopPresetMusic();$("music-play").textContent="▶ Play";if(update)musicStatus("Playback stopped")}
 function pauseMusic(){if(musicAudio&&!musicAudio.paused){musicAudio.pause();$("music-play").textContent="▶ Play";musicStatus("Paused")}else if(musicContext&&musicContext.state==="running"){musicContext.suspend().then(()=>{$("music-play").textContent="▶ Play";musicStatus("Paused")})}else playMusic()}
 async function initMusic(){try{const saved=await loadMusicFile();if(saved&&saved.blob){musicBlob=saved.blob;updateMusicFileName(saved.name)}const source=localStorage.getItem("kos-music-source");if(source==="upload"&&musicBlob)musicUsingUpload=true;const preset=localStorage.getItem("kos-music-preset");if(MUSIC_PRESETS[preset])$("music-preset").value=preset;const volume=localStorage.getItem("kos-music-volume");if(volume!==null)$("music-volume").value=volume;musicStatus("Ready to play")}catch(_){musicStatus("Music storage is unavailable in this browser.")}}
-$("settings-open").addEventListener("click",()=>{$("settings-dialog").showModal()});
+
 $("music-preset").addEventListener("change",()=>{localStorage.setItem("kos-music-preset",$("music-preset").value);localStorage.setItem("kos-music-source","preset");musicUsingUpload=false;stopMusic();musicStatus("Selected: "+MUSIC_PRESETS[$("music-preset").value].name)});
 $("music-upload").addEventListener("change",async event=>{const file=event.target.files&&event.target.files[0];if(!file)return;if(!file.type.startsWith("audio/")){musicStatus("Please choose an audio file.");return}try{await saveMusicFile(file);stopMusic();musicStatus("Uploaded and saved in this browser.")}catch(e){musicStatus(e.message)}});
 $("music-play").addEventListener("click",()=>{const playing=(musicAudio&&!musicAudio.paused)||(musicContext&&musicContext.state==="running"&&!!musicTimer);if(playing)pauseMusic();else playMusic()});
