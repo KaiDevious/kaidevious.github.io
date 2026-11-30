@@ -65,4 +65,15 @@ body[data-theme=glass] .card,body[data-theme=glass] .date-card{background:#414b5
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 /* Keep the optional brightness control scoped to the content column, not the full viewport. */
-.main{filter:brightness(var(--ui-brightness))}
+
+
+
+/* Scroll performance: avoid promoting and repainting the entire page during scroll. */
+html{scroll-behavior:auto}
+body{filter:none!important}
+.main{filter:none!important;transform:none!important;will-change:auto!important}
+.sidebar{position:static;height:100vh;align-self:start;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card,.list-item,.gallery-item,.note-card,.app-tile{content-visibility:auto;contain-intrinsic-size:auto 180px}
+.card{contain:layout paint style}
+.gallery-item{contain:layout paint style}
+.gallery-item img{content-visibility:auto}
