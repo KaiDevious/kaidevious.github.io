@@ -1,0 +1,102 @@
+name: Build PhoneOS Android 15 app
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "Phone/android/**"
+      - ".github/workflows/build-phoneos-android.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Phone/android/**"
+      - ".github/workflows/build-phoneos-android.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android 15 SDK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then echo "Android SDK command-line tools not found"; exit 1; fi
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build APK
+        working-directory: Phone/android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kos-phoneos-android15-apk
+          path: Phone/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Read existing Appetize build ID
+        id: existing
+        shell: bash
+        run: |
+          node <<'NODE' >> "$GITHUB_OUTPUT"
+          const config = require("./Phone/emulator.json");
+          console.log("build_id=" + (config.buildId || ""));
+          NODE
+
+      - name: Upload Android app to Appetize
+        id: appetize
+        if: ${{ env.APPETIZE_API_TOKEN != '' && github.event_name != 'pull_request' }}
+        uses: appetizeio/github-action-appetize@v1.1.0
+        with:
+          apiToken: ${{ env.APPETIZE_API_TOKEN }}
+          publicKey: ${{ steps.existing.outputs.build_id }}
+          appFile: Phone/android/app/build/outputs/apk/debug/app-debug.apk
+          platform: android
+          note: kOS PhoneOS Android 15 build
+
+      - name: Publish Appetize embed configuration
+        if: ${{ steps.appetize.outputs.publicKey != '' }}
+        env:
+          BUILD_ID: ${{ steps.appetize.outputs.publicKey }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const file = 'Phone/emulator.json';
+          const config = JSON.parse(fs.readFileSync(file, 'utf8'));
+          config.buildId = process.env.BUILD_ID;
+          config.device = 'pixel9pro';
+          config.osVersion = '15.0';
+          fs.writeFileSync(file, JSON.stringify(config, null, 2) + '\n');
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Phone/emulator.json
+          git diff --cached --quiet || (git commit -m "Connect latest PhoneOS Android 15 emulator build" && git push)
+
+      - name: Appetize setup notice
+        if: ${{ env.APPETIZE_API_TOKEN == '' }}
+        run: echo "::notice::APK built successfully. Add APPETIZE_API_TOKEN as a repository Actions secret to publish and embed the Android 15 emulator automatically."
