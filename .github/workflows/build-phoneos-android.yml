@@ -2,6 +2,10 @@ name: Build PhoneOS Android 15 app
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "Phone/android/**"
+      - ".github/workflows/build-phoneos-android.yml"
   push:
     branches: [main]
     paths:
@@ -14,6 +18,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -54,10 +60,10 @@ jobs:
 
       - name: Upload Android app to Appetize
         id: appetize
-        if: ${{ secrets.APPETIZE_API_TOKEN != '' && github.event_name != 'pull_request' }}
+        if: ${{ env.APPETIZE_API_TOKEN != '' && github.event_name != 'pull_request' }}
         uses: appetizeio/github-action-appetize@v1.1.0
         with:
-          apiToken: ${{ secrets.APPETIZE_API_TOKEN }}
+          apiToken: ${{ env.APPETIZE_API_TOKEN }}
           publicKey: ${{ steps.existing.outputs.build_id }}
           appFile: Phone/android/app/build/outputs/apk/debug/app-debug.apk
           platform: android
@@ -83,5 +89,5 @@ jobs:
           git diff --cached --quiet || (git commit -m "Connect latest PhoneOS Android 15 emulator build" && git push)
 
       - name: Appetize setup notice
-        if: ${{ secrets.APPETIZE_API_TOKEN == '' }}
+        if: ${{ env.APPETIZE_API_TOKEN == '' }}
         run: echo "::notice::APK built successfully. Add APPETIZE_API_TOKEN as a repository Actions secret to publish and embed the Android 15 emulator automatically."
