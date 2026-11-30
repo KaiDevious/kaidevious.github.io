@@ -11,14 +11,16 @@ OAuth refresh tokens remain server-side in the Cloudflare Worker.
 
 ## Features
 - Gmail sign-in, inbox listing, and Gmail search
-- Plain-text and sanitized HTML message display
-- Inline CID images; remote images and active embeds are blocked by default to reduce tracking and script risks
+- Plain-text, sanitized HTML, and XML message display
+- XML attachment previews
+- Inline CID images; remote images can be loaded after explicit consent
+- Active third-party embeds, scripts, and forms remain blocked for security
 - Reply and forward
 - Archive, delete (move to Trash), star/unstar, and mark unread
 - Send plain-text email with multiple file attachments (25 MB combined client-side limit)
 - Receive and download attachments
 - Disconnect and revoke the current session
 
-HTML content is displayed in a sandboxed frame with a restrictive Content Security Policy. Scripts, forms, and third-party iframe embeds are not executed. Gmail account and API limits still apply.
+HTML content is displayed in a sandboxed frame with a restrictive Content Security Policy. Large MIME body parts are retrieved through Gmail's attachment endpoint. Scripts, forms, and third-party iframe embeds are not executed. XML is displayed as escaped text, never executed as markup. Gmail account and API limits still apply.
 
 Published at https://kaidevious.github.io/mail/.
