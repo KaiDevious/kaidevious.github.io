@@ -2,34 +2,41 @@
 
 The browser workspace for the kOS Android emulator, served at `/emulator/`.
 
-## Current state
+## Current implementation
 
-This commit adds the kOS-owned browser shell only. It does **not** contain or boot an Android virtual machine yet. The UI intentionally reports the runtime as disconnected until a real host is configured; it does not display a fake Android screen.
+- The kOS page is a browser client for a real Android 15 virtual device.
+- `.github/workflows/kos-emulator-session.yml` builds the PhoneOS APK, boots an Android 15 x86_64 AVD on a GitHub-hosted Linux runner, installs the APK, and exposes the screen through noVNC over a temporary Cloudflare Quick Tunnel.
+- The session is limited to 30 minutes and the workflow has a 40-minute hard timeout.
+- The page accepts the temporary HTTPS viewer URL from the workflow summary. noVNC handles the VNC password prompt and browser input.
 
-## Planned architecture
+## One-time setup
 
-- **Frontend:** this directory, hosted with the kOS GitHub Pages site.
-- **Runtime:** a separately hosted Linux machine with hardware virtualization (KVM), an Android 15 system image, and a browser-streaming/control service.
-- **Bridge:** an authenticated, same-origin reverse proxy or explicitly allowlisted HTTPS runtime endpoint. The runtime must permit embedding and WebSocket traffic from the kOS site.
-- **PhoneOS:** install the existing kOS PhoneOS APK into the Android 15 virtual device after the runtime is provisioned.
+In the repository's **Settings → Secrets and variables → Actions**, add a repository secret named:
 
-GitHub Pages is static hosting and cannot run QEMU/KVM or keep an Android VM alive. A real runtime host is therefore required. The Xbox browser is only the client; the heavy Android work must happen on the host.
+`KOS_EMULATOR_VNC_PASSWORD`
 
-## Engine evaluation
+Use a unique 6–8 character password (VNC's classic password authentication truncates at eight characters). Do not put the password in workflow inputs, source files, issues, or chat. The workflow never prints it. Anyone who can read the repository Actions secrets can change the secret; do not share the password or session URL.
 
-A candidate for the runtime layer is [android-emulator-platform](https://github.com/adit9852/android-emulator-platform), an MIT-licensed, self-hosted browser streaming platform using Android emulators, Docker, scrcpy and noVNC. It requires a Linux host with virtualization support. It has not yet been deployed or connected to this page.
+## Start a session
 
-The fully browser-native AOSP 15 project [Vetro](https://github.com/1vcian/Vetro) was evaluated but not selected: its own README describes it as source-available under the PolyForm Noncommercial License, not open source, and its stated target is desktop Chrome/Edge with 8 GB RAM. It is not a safe assumption for the Xbox browser.
+1. Open the repository's **Actions** tab.
+2. Select **kOS Android 15 browser session**.
+3. Choose **Run workflow** on the `feat/kos-emulator` branch.
+4. Wait for the job summary to say the session is ready.
+5. Copy the **Browser URL** from the summary and paste it into the session URL field at `/emulator/`.
+6. Enter the VNC password when noVNC prompts.
 
-## Runtime configuration
+The session stops after 30 minutes. Starting another session cancels the previous session.
 
-After a runtime host is deployed and its embedding/security model is verified, set `runtimeUrl` in `runtime.config.js` to its HTTPS browser endpoint. Do not put API tokens, passwords, or long-lived secrets in this file. The endpoint must be protected by its own authentication and must allow only the kOS origin.
+## Security and limitations
 
-## Planned milestones
+- The Cloudflare Quick Tunnel URL is temporary and publicly reachable, but the VNC desktop is protected by the repository secret. Treat the URL as private anyway.
+- The VNC password is not embedded in the page, URL, workflow summary, or logs.
+- This is a development bridge, not a hardened multi-user hosting service. Use a unique password and stop the workflow if a URL is shared accidentally.
+- GitHub-hosted runners are ephemeral. The Android device and its data disappear when the job ends.
+- GitHub's runner availability, KVM access, Android SDK download, and free Actions quota are outside this repository's control. The workflow checks for `/dev/kvm` and fails rather than silently running an unusably slow software emulator.
+- The viewer currently provides the actual Android display and pointer/keyboard/touch input. The separate Back/Home/Recents buttons remain disabled until a dedicated authenticated control bridge is implemented.
 
-1. Browser shell and runtime boundary (this commit).
-2. Provision a Linux/KVM runtime and pin an Android 15 image.
-3. Add an authenticated session API and browser stream.
-4. Install the current kOS PhoneOS APK automatically at device creation.
-5. Add verified Back, Home, Recents, rotation, power, and APK install controls.
-6. Test the complete flow in Xbox Microsoft Edge before enabling the launch button.
+## Files and boundaries
+
+The feature lives in `/emulator/` and one workflow file. It does not replace the existing `/kOS/`, `/Phone/`, or `/mail/` content. Changes remain on the feature branch until reviewed and merged.
