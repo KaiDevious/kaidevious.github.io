@@ -77,3 +77,38 @@ body{filter:none!important}
 .card{contain:layout paint style}
 .gallery-item{contain:layout paint style}
 .gallery-item img{content-visibility:auto}
+
+
+/* Xbox/low-power browser fallback: prioritize cheap scrolling over decorative effects. */
+:root{font-family:Segoe UI,Arial,sans-serif}
+html,body{scroll-behavior:auto!important}
+body,body[data-theme=light],body[data-theme=lamplight],body[data-theme=glass]{
+  background-color:var(--bg)!important;
+  background-image:none!important;
+  background-attachment:scroll!important;
+}
+body *{
+  animation:none!important;
+  transition:none!important;
+  scroll-behavior:auto!important;
+}
+.sidebar,.card,.date-card,.connection,.status-pill,.app-tile,.list-item,.toggle-row,.settings-menu,.settings-panel{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:none!important;
+}
+.sidebar{background:#121821!important}
+.card,.date-card,.connection,.status-pill,.settings-menu,.settings-panel,.list-item,.toggle-row,.app-tile{
+  background-color:var(--panel)!important;
+  background-image:none!important;
+}
+.hero-card,body[data-theme=light] .hero-card,body[data-theme=glass] .hero-card{
+  background:#243650!important;
+}
+.hero-card:after{display:none!important}
+#toast{box-shadow:none!important;transform:none!important}
+.card,.list-item,.gallery-item,.note-card,.app-tile{
+  content-visibility:visible!important;
+  contain:none!important;
+}
+.main,.page-content{filter:none!important;transform:none!important;will-change:auto!important}
