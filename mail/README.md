@@ -1,26 +1,26 @@
 # kOS-Mail Web
 
-This is a browser-based companion interface for kOS-Mail. It is separate from the Android application in the repository root.
+Browser-based companion interface for kOS-Mail, separate from the Android application in the repository root.
 
 ## Google OAuth setup
+1. Create a Google OAuth 2.0 Client ID with application type Web application.
+2. Add https://kaidevious.github.io as an authorized JavaScript origin. Never put a client secret in this repository.
+3. Configure the Google consent screen and add your account as a test user if the app is in testing.
 
-1. In Google Cloud Console, create an OAuth 2.0 Client ID with application type **Web application**. The Android client ID is not valid for this browser app.
-2. Add the published site origin to **Authorized JavaScript origins**: `https://kaidevious.github.io`. Do not add a client secret to this repository.
-3. Put the Web client ID in `config.js` as `googleClientId`.
-4. Ensure the Google OAuth consent screen is configured and your account is an allowed test user if the app is in testing.
+OAuth refresh tokens remain server-side in the Cloudflare Worker.
 
-The app requests Gmail modify and send permissions. Access tokens stay in memory in the current browser tab; they are not written to local storage or sent to kOS Cloud. Disconnect revokes the current token when Google accepts the request.
+## Features
+- Gmail sign-in, inbox listing, and Gmail search
+- Plain-text, sanitized HTML, and XML message display
+- XML attachment previews
+- Inline CID images; remote images can be loaded after explicit consent
+- Active third-party embeds, scripts, and forms remain blocked for security
+- Reply and forward
+- Archive, delete (move to Trash), star/unstar, and mark unread
+- Send plain-text email with multiple file attachments (25 MB combined client-side limit)
+- Receive and download attachments
+- Disconnect and revoke the current session
 
-## Supported in this first web version
+HTML content is displayed in a sandboxed frame with a restrictive Content Security Policy. Large MIME body parts are retrieved through Gmail's attachment endpoint. Scripts, forms, and third-party iframe embeds are not executed. XML is displayed as escaped text, never executed as markup. Gmail account and API limits still apply.
 
-- Google sign-in using Google Identity Services
-- Inbox listing and message reading (plain-text body)
-- Mark a message as read
-- Send a plain-text email
-- Disconnect / revoke the current browser token
-
-HTML email rendering, attachments, multiple providers, offline caching, and persistent account sessions are not implemented yet.
-
-## GitHub Pages path
-
-This folder is published at `https://kaidevious.github.io/mail/` from the user-site repository.
+Published at https://kaidevious.github.io/mail/.
