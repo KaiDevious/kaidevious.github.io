@@ -1,54 +1,52 @@
 # kOS-Mail Cloudflare OAuth Worker
 
-This Worker is designed for the Xbox Edge popup-unload problem: Google sign-in happens as a full-page redirect in the same tab, followed by a server-side authorization-code exchange. Gmail refresh tokens stay in Cloudflare KV; the browser receives only an HttpOnly session cookie.
+The Worker fixes the Xbox Edge popup-unload problem by using a full-page Google OAuth redirect in the same tab. Google refresh tokens remain server-side in Cloudflare KV; GitHub Pages receives only an HttpOnly session cookie.
 
-## 1. Create the Worker
+## Automated deployment (recommended)
 
-1. In Cloudflare, open **Workers & Pages** and create a Worker named `kos-mail-oauth`.
-2. Deploy the contents of `worker.js`.
-3. Copy its HTTPS URL.
+The GitHub Actions workflow is `.github/workflows/deploy-kos-mail-worker.yml`. It deploys a Worker named `kos-mail-oauth` and creates or reuses a KV namespace named `KOS_MAIL_SESSIONS`.
 
-## 2. Create the KV namespace
+In the repository, open **Settings → Secrets and variables → Actions → New repository secret** and add:
 
-1. In Cloudflare, open **Workers & Pages → KV**.
-2. Create a namespace named `KOS_MAIL_SESSIONS`.
-3. In the Worker settings, add a KV binding named exactly `KOS_MAIL_SESSIONS` and select that namespace.
+| Secret | Value |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare API token with **Account → Workers Scripts: Edit** and **Account → Workers KV Storage: Edit**, scoped to this account |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
+| `KOS_MAIL_GOOGLE_CLIENT_ID` | Client ID of the existing Google Web application OAuth client |
+| `KOS_MAIL_GOOGLE_CLIENT_SECRET` | Client secret for that same OAuth client |
+| `KOS_MAIL_SESSION_SECRET` | Optional; if omitted, the workflow generates a random secret during deployment |
 
-## 3. Configure Worker variables and secrets
+Never commit these values or paste them into chat. The workflow sets `FRONTEND_ORIGIN=https://kaidevious.github.io` itself.
 
-Add this plain-text variable:
+After the workflow is available on the default branch, open **Actions → Deploy kOS-Mail OAuth Worker → Run workflow**. Select the branch containing this setup and run it. The job log reports the deployed Worker URL. Do not share secret values from logs.
 
-- `FRONTEND_ORIGIN` = `https://kaidevious.github.io`
+## Manual deployment fallback
 
-Add these encrypted secrets (never commit them):
+If you prefer not to use GitHub Actions:
 
-- `GOOGLE_CLIENT_ID` = the existing Google **Web application** client ID
-- `GOOGLE_CLIENT_SECRET` = the client secret from that same Web OAuth client
-- `SESSION_SECRET` = a long random value (at least 32 random characters)
+1. In Cloudflare **Workers & Pages**, create a Worker named `kos-mail-oauth` and deploy `mail/worker.js`.
+2. Create a KV namespace named `KOS_MAIL_SESSIONS` and bind it to the Worker using that exact binding name.
+3. Add the plain-text variable `FRONTEND_ORIGIN=https://kaidevious.github.io`.
+4. Add encrypted Worker secrets named `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `SESSION_SECRET`. Use a long random session secret (at least 32 random characters).
 
-## 4. Update Google OAuth settings
+## Google OAuth settings
 
 In Google Cloud Console → APIs & Services → Credentials → the existing Web OAuth client:
 
-- Keep Authorized JavaScript origin: `https://kaidevious.github.io`
-- Add Authorized redirect URI: `https://YOUR-WORKER-URL/auth/callback` (exact Worker URL; no trailing slash after callback)
-- Ensure Gmail API is enabled and the OAuth consent screen has your account as a test user if the app is in Testing.
+- Keep the Authorized JavaScript origin: `https://kaidevious.github.io`.
+- Add the exact Authorized redirect URI: `https://YOUR-WORKER-URL/auth/callback`.
+- Ensure the Gmail API is enabled.
+- If the OAuth consent screen is in Testing, add the Google account being used as a test user.
 
-## 5. Set the frontend Worker URL
+## Frontend Worker URL
 
-In `mail/config.js`, replace `https://SET-WORKER-NAME.workers.dev` with the exact deployed Worker origin, e.g. `https://kos-mail-oauth.example.workers.dev`.
+After deployment, set `workerBaseUrl` in `mail/config.js` to the exact Worker origin, for example `https://kos-mail-oauth.example.workers.dev`. This URL is public, not a secret. Commit and deploy that frontend change after the Worker URL is known.
 
-## 6. Deploy and test
+## Security and compatibility
 
-Deploy the Worker, publish the GitHub Pages branch, then open `https://kaidevious.github.io/mail/`. Connect Gmail should navigate away to Google in the same tab and return to kOS-Mail.
-
-## Security notes
-
-- No Google client secret or refresh token is sent to GitHub Pages.
-- Refresh tokens are stored in Cloudflare KV and accessed only by the Worker.
-- Session cookies are HttpOnly, Secure, SameSite=None, and Partitioned for cross-origin API calls from GitHub Pages. The browser must support partitioned (CHIPS) cookies.
-- OAuth state is checked on callback, and a short-lived one-time ticket is used to establish the browser session after redirect.
-- The Worker allows browser API calls only from the configured frontend origin.
-- Gmail API calls are proxied by the Worker; the browser never receives OAuth access or refresh tokens.
-- KV session records expire after 30 days; users can reconnect after expiry.
-- This is a single-user prototype. Before offering accounts to other users, add account isolation, abuse controls, logging hygiene, and a privacy policy.
+- Google client secrets and refresh tokens stay server-side; never put them in source files.
+- The Worker stores refresh tokens in KV and proxies Gmail API requests. Browser JavaScript never receives Google access or refresh tokens.
+- OAuth state is validated on callback, and a short-lived one-time ticket establishes the browser session.
+- The browser receives an HttpOnly, Secure, SameSite=None, Partitioned session cookie. Xbox Edge must support partitioned (CHIPS) cookies for cross-site API calls; this must be tested on the console.
+- Session records expire after 30 days; reconnect after expiry.
+- This is a prototype, not a hardened multi-user mail service. Before offering accounts to other users, add account isolation, abuse controls, monitoring/logging hygiene, and a privacy policy.
