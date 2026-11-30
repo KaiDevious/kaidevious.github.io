@@ -7,3 +7,87 @@
 .remote-image-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;padding:12px 14px;border:1px solid #46516a;border-radius:10px;background:#192235}.remote-image-notice{flex:1 1 220px;color:#bac6dc;font-size:11px;line-height:1.5}.remote-image-controls .mail-action{background:#cbd6ff;color:#11182b;border-color:#cbd6ff;font-weight:700}.remote-image-controls .mail-action:disabled{opacity:.7;cursor:default}
 
 .attachment-preview{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#111927}.attachment-preview h3{font-size:14px;overflow-wrap:anywhere}.attachment-html-frame{display:block;width:100%;height:55vh;min-height:300px;background:#fff;border:1px solid #d9dee8;border-radius:8px}.attachment-image-preview{display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:12px auto;border-radius:8px}.attachment-video-preview{display:block;width:100%;max-height:65vh;margin:12px auto;background:#000}.attachment-preview audio{display:block;width:100%;margin:14px 0}.attachment-text-preview{max-height:65vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+
+
+/* Gmail-inspired kOS-Mail refresh */
+:root{color-scheme:light;--bg:#f6f8fc;--panel:#fff;--panel2:#f1f3f4;--line:#e5e7eb;--text:#202124;--muted:#5f6368;--accent:#0b57d0;--accent2:#d3e3fd;--green:#188038}
+body{background:var(--bg);color:var(--text)}
+.app-shell{grid-template-columns:250px minmax(0,1fr);gap:0;min-height:100vh}
+.sidebar{background:var(--bg);border:0;padding:22px 12px 18px 18px;gap:26px}
+.brand{font-size:21px;color:#3c4043;letter-spacing:-.8px;padding:0 8px}
+.brand-mark{border-radius:10px;background:#e8f0fe;color:#1a73e8}
+.brand-light{color:#5f6368}
+.compose-button{align-self:flex-start;border-radius:16px;background:#c2e7ff;color:#001d35;padding:15px 23px;box-shadow:0 1px 2px #0002;font-size:14px}
+.compose-button:hover{box-shadow:0 2px 5px #0003;background:#b3dcf4}
+.nav-item{border-radius:0 22px 22px 0;color:#444746;padding:11px 18px;font-weight:500}
+.nav-item.active{background:#d3e3fd;color:#041e49;font-weight:700}
+.nav-item:hover{background:#e8eaed}
+.sidebar-bottom{color:#5f6368;padding-left:18px}
+.status-dot.connected{background:#188038;box-shadow:none}
+.main-panel{padding:22px clamp(16px,3vw,42px);background:var(--bg)}
+.topbar{margin-bottom:22px;min-height:52px}
+.topbar h1{font-size:24px;letter-spacing:-.5px;font-weight:500;color:#202124}
+.eyebrow{color:#5f6368;letter-spacing:1.4px}
+.top-actions{gap:10px}
+.icon-button{border:0;background:transparent;color:#5f6368;border-radius:50%;width:40px;height:40px}
+.icon-button:hover{background:#e8eaed}
+.account-button{background:#0b57d0;color:white;border-radius:20px;padding:10px 18px}
+.account-button:hover,.primary-button:hover{background:#0842a0;color:white}
+.welcome{background:#fff;border:1px solid #dadce0;border-radius:22px;box-shadow:0 1px 3px #20212418;color:#202124}
+.welcome-icon{background:#e8f0fe;color:#1a73e8;border-radius:50%}
+.welcome h2{font-weight:500;color:#202124}
+.welcome>p:not(.eyebrow){color:#5f6368}
+.primary-button{background:#0b57d0;color:#fff;border-radius:22px}
+.fine-print{color:#70757a!important}
+.mail-layout{grid-template-columns:minmax(260px,340px) minmax(0,1fr);background:#fff;border:1px solid #dadce0;border-radius:18px;box-shadow:0 1px 2px #2021240d;min-height:calc(100vh - 145px)}
+.message-column{border-right:1px solid #e8eaed}
+.search-form{padding:13px 15px;background:#fff;border-bottom:1px solid #e8eaed;gap:8px}
+.search-form input{background:#f1f3f4;border:1px solid transparent;border-radius:24px;color:#202124;padding:12px 17px;font-size:13px}
+.search-form input:focus{background:#fff;border-color:#c6dafc;box-shadow:0 1px 3px #20212420}
+.search-form button{border:0;border-radius:20px;background:#e8f0fe;color:#174ea6;font-weight:600}
+.message-list{background:#fff;max-height:calc(100vh - 220px)}
+.message-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"sender date" "subject subject" "snippet snippet";gap:3px 10px;padding:14px 17px;border-bottom:1px solid #f1f3f4;color:#202124;min-height:88px}
+.message-row strong{grid-area:sender;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.message-row small{grid-area:subject;font-size:13px;color:#202124;font-weight:500;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.message-row p{grid-area:snippet;color:#5f6368;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.message-row:hover{background:#f2f6fc}
+.message-row.selected{background:#e8f0fe;box-shadow:inset 3px 0 #1a73e8}
+.message-view{padding:clamp(20px,3vw,34px);background:#fff}
+.empty-message{color:#5f6368}
+.empty-message span{color:#1a73e8}
+.empty-message h2{color:#202124;font-weight:500}
+.message-content h2{font-size:22px;font-weight:500;color:#202124}
+.message-meta{color:#5f6368}
+.message-toolbar{gap:6px;border-bottom:1px solid #e8eaed;margin:15px 0;padding-bottom:13px}
+.mail-action{background:#fff;border:1px solid #dadce0;color:#3c4043;border-radius:18px;padding:8px 13px}
+.mail-action:hover{background:#f1f3f4;border-color:#c6c9ce}
+.attachments-section{border-color:#e8eaed}
+.attachment-download,.attachment-preview{background:#f8fafd;border-color:#dadce0;color:#202124}
+.attachment-download:hover{background:#eef4ff;border-color:#a8c7fa}
+.attachment-download small,.file-help{color:#5f6368}
+.remote-image-controls{background:#f8fafd;border-color:#dadce0}
+.remote-image-notice{color:#5f6368}
+.remote-image-controls .mail-action{background:#0b57d0;color:#fff;border-color:#0b57d0}
+.toast{background:#202124;border-color:#202124;color:#fff}
+dialog{background:#fff;color:#202124;border:1px solid #dadce0;border-radius:18px}
+dialog::backdrop{background:#20212466;backdrop-filter:blur(2px)}
+.dialog-heading h2{font-weight:500}
+label{color:#5f6368}
+input,textarea{background:#fff;color:#202124;border:1px solid #dadce0;border-radius:8px}
+input:focus,textarea:focus{border-color:#1a73e8;box-shadow:0 0 0 1px #1a73e8}
+.secondary-button{background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:18px}
+.secondary-button:hover{background:#f8fafd}
+.selected-file{background:#f8fafd;border-color:#dadce0;color:#3c4043}
+@media(max-width:760px){
+.app-shell{grid-template-columns:1fr}
+.sidebar{padding:12px 12px 8px;gap:10px;background:#f6f8fc}
+.brand{grid-column:1}
+.compose-button{grid-column:2;grid-row:1;padding:11px 16px}
+.sidebar nav{grid-column:1/-1}
+.main-panel{padding:14px 10px}
+.topbar{margin-bottom:14px}
+.mail-layout{grid-template-columns:1fr;min-height:calc(100vh - 150px)}
+.message-column{border-right:0}
+.message-list{max-height:32vh;border-bottom:1px solid #e8eaed}
+.message-view{padding:18px}
+}
