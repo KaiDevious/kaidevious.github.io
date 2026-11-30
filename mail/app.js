@@ -1,168 +1,39 @@
 (function () {
-  "use strict";
-  const API = (window.KOS_MAIL_CONFIG && window.KOS_MAIL_CONFIG.workerBaseUrl || "").replace(/\/$/, "") + "/api";
-  const MAX_ATTACHMENTS = 25 * 1024 * 1024;
-  let connected = false, messages = [];
-  const $ = (id) => document.getElementById(id);
-  const toast = (message) => { const el = $("toast"); el.textContent = message; el.classList.add("show"); window.clearTimeout(toast.timer); toast.timer = window.setTimeout(() => el.classList.remove("show"), 6000); };
-  const status = (message) => { const el = $("toast"); window.clearTimeout(toast.timer); el.textContent = message; el.classList.add("show"); };
-  const clearStatus = () => { window.clearTimeout(toast.timer); $("toast").classList.remove("show"); };
-  const b64url = (value) => btoa(unescape(encodeURIComponent(value))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  function bytesToBase64(bytes) { let binary = ""; const step = 0x8000; for (let i = 0; i < bytes.length; i += step) binary += String.fromCharCode(...bytes.subarray(i, i + step)); return btoa(binary); }
-  function base64ToBytes(value) { const normalized = value.replace(/-/g, "+").replace(/_/g, "/"); const binary = atob(normalized); const bytes = new Uint8Array(binary.length); for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i); return bytes; }
-  const decodePart = (value) => { try { return new TextDecoder().decode(base64ToBytes(value)); } catch (_) { return ""; } };
-  function headers(list) { const out = {}; (list || []).forEach((h) => { out[h.name.toLowerCase()] = h.value; }); return out; }
-  function collectAttachments(payload, output) {
-    if (!payload) return;
-    const filename = payload.filename || "";
-    const disposition = (headers(payload.headers)["content-disposition"] || "").toLowerCase();
-    if (filename || disposition.includes("attachment")) {
-      output.push({ filename: filename || "attachment", mimeType: payload.mimeType || "application/octet-stream", size: Number(payload.body && payload.body.size || 0), attachmentId: payload.body && payload.body.attachmentId, data: payload.body && payload.body.data });
-    }
-    (payload.parts || []).forEach((part) => collectAttachments(part, output));
-  }
-  function findText(payload) {
-    if (!payload) return "";
-    if (payload.mimeType === "text/plain" && payload.body && payload.body.data) return decodePart(payload.body.data);
-    for (const part of (payload.parts || [])) { const found = findText(part); if (found) return found; }
-    return "";
-  }
-  function formatSize(bytes) { if (!bytes) return "Size unavailable"; const units = ["B", "KB", "MB", "GB"]; let value = bytes, unit = 0; while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit++; } return value.toFixed(unit ? 1 : 0) + " " + units[unit]; }
-  async function api(path, options) {
-    if (!API || API.startsWith("/api")) throw new Error("Set workerBaseUrl in mail/config.js before connecting Gmail.");
-    const response = await fetch(API + path, Object.assign({ credentials: "include" }, options || {}));
-    const data = await response.clone().json().catch(async () => ({ error: { message: await response.text().catch(() => "") } }));
-    if (response.status === 401) { disconnect(false); throw new Error("Gmail session expired. Connect Gmail again."); }
-    if (!response.ok) throw new Error(data.error && data.error.message ? data.error.message : (typeof data === "string" ? data : "Gmail request failed (" + response.status + ")."));
-    return data;
-  }
-  function setConnected(email) { connected = true; $("welcome-panel").classList.add("hidden"); $("mail-layout").classList.remove("hidden"); $("connection-label").textContent = email || "Gmail connected"; $("connection-label").previousElementSibling.classList.add("connected"); $("connect-button").textContent = "Disconnect"; $("connect-button").dataset.connected = "true"; }
-  function disconnectLocal() {
-    connected = false; messages = [];
-    $("welcome-panel").classList.remove("hidden"); $("mail-layout").classList.add("hidden"); $("connection-label").textContent = "Not connected"; $("connection-label").previousElementSibling.classList.remove("connected"); $("connect-button").textContent = "Connect Gmail"; $("connect-button").dataset.connected = "false"; $("message-list").replaceChildren(); $("message-view").replaceChildren();
-  }
-  async function disconnect(showMessage) {
-    try { await fetch(API.replace(/\/api$/, "") + "/auth/logout", { method: "POST", credentials: "include" }); } catch (_) {}
-    disconnectLocal(); if (showMessage) toast("Gmail disconnected.");
-  }
-  function connect() {
-    const base = window.KOS_MAIL_CONFIG && window.KOS_MAIL_CONFIG.workerBaseUrl;
-    if (!base || base.includes("SET-WORKER")) { toast("The kOS-Mail Cloudflare Worker URL has not been configured yet."); return; }
-    status("Opening secure Google sign-in…"); window.location.assign(base.replace(/\/$/, "") + "/auth/start");
-  }
-  async function loadInbox() {
-    if (!connected) return; $("refresh-button").disabled = true;
-    try {
-      const result = await api("/messages?labelIds=INBOX&maxResults=30"); messages = result.messages || []; $("inbox-count").textContent = messages.length ? String(messages.length) : "";
-      const list = $("message-list"); list.replaceChildren();
-      if (!messages.length) { list.textContent = "Your inbox is empty."; return; }
-      for (const item of messages) {
-        const detail = await api("/messages/" + encodeURIComponent(item.id) + "?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date");
-        const h = headers(detail.payload && detail.payload.headers), row = document.createElement("button"); row.className = "message-row";
-        const sender = document.createElement("strong"); sender.textContent = h.from || "(unknown sender)";
-        const subject = document.createElement("small"); subject.textContent = h.subject || "(no subject)";
-        const snippet = document.createElement("p"); snippet.textContent = detail.snippet || "";
-        row.append(sender, subject, snippet); row.addEventListener("click", () => openMessage(item.id, row)); list.append(row);
-      }
-    } catch (error) { toast(error.message); } finally { $("refresh-button").disabled = false; }
-  }
-  async function downloadAttachment(messageId, attachment) {
-    try {
-      let encoded = attachment.data;
-      if (!encoded && attachment.attachmentId) {
-        const result = await api("/messages/" + encodeURIComponent(messageId) + "/attachments/" + encodeURIComponent(attachment.attachmentId));
-        encoded = result.data;
-      }
-      if (!encoded) throw new Error("This attachment has no downloadable content.");
-      const blob = new Blob([base64ToBytes(encoded)], { type: attachment.mimeType || "application/octet-stream" });
-      const url = URL.createObjectURL(blob), link = document.createElement("a");
-      link.href = url; link.download = attachment.filename; document.body.append(link); link.click(); link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } catch (error) { toast("Download failed: " + error.message); }
-  }
-  async function openMessage(id, row) {
-    document.querySelectorAll(".message-row").forEach((el) => el.classList.remove("selected")); row.classList.add("selected");
-    try {
-      const data = await api("/messages/" + encodeURIComponent(id) + "?format=full"), h = headers(data.payload && data.payload.headers), view = $("message-view"); view.replaceChildren();
-      const wrap = document.createElement("div"); wrap.className = "message-content";
-      const subject = document.createElement("h2"); subject.textContent = h.subject || "(no subject)";
-      const meta = document.createElement("div"); meta.className = "message-meta"; meta.textContent = "From: " + (h.from || "Unknown") + "\nTo: " + (h.to || "You") + "\n" + (h.date || "");
-      const body = document.createElement("div"); body.className = "message-body"; body.textContent = findText(data.payload) || data.snippet || "This message has no readable plain-text body.";
-      wrap.append(subject, meta, body);
-      const attachments = []; collectAttachments(data.payload, attachments);
-      if (attachments.length) {
-        const section = document.createElement("section"); section.className = "attachments-section";
-        const heading = document.createElement("h3"); heading.textContent = "Attachments (" + attachments.length + ")"; section.append(heading);
-        attachments.forEach((attachment) => {
-          const button = document.createElement("button"); button.type = "button"; button.className = "attachment-download";
-          const name = document.createElement("strong"); name.textContent = attachment.filename;
-          const size = document.createElement("small"); size.textContent = formatSize(attachment.size) + " · " + attachment.mimeType + " · Download";
-          button.append(name, size); button.addEventListener("click", () => downloadAttachment(id, attachment)); section.append(button);
-        });
-        wrap.append(section);
-      }
-      view.append(wrap);
-      await api("/messages/" + encodeURIComponent(id) + "/modify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ removeLabelIds: ["UNREAD"] }) });
-    } catch (error) { toast(error.message); }
-  }
-  function encodeFilename(name) { return "UTF-8''" + encodeURIComponent(name).replace(/['()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()); }
-  function wrapBase64(value) { return value.match(/.{1,76}/g)?.join("\r\n") || ""; }
-  async function sendMessage(event) {
-    event.preventDefault(); if (!connected) { toast("Connect Gmail before sending."); return; }
-    const to = $("compose-to").value.trim(), subject = $("compose-subject").value.trim(), body = $("compose-body").value, files = Array.from($("compose-files").files || []);
-    if (/[\r\n]/.test(to)) { toast("Invalid recipient address."); return; }
-    const totalSize = files.reduce((sum, file) => sum + file.size, 0);
-    if (totalSize > MAX_ATTACHMENTS) { toast("Attachments exceed 25 MB total. Remove some files and try again."); return; }
-    $("send-button").disabled = true;
-    try {
-      const boundary = "kosmail_" + crypto.randomUUID().replace(/-/g, ""), safeSubject = subject.replace(/[\r\n]/g, " ");
-      const parts = ["To: " + to, "Subject: " + safeSubject, "MIME-Version: 1.0"];
-      if (!files.length) parts.push("Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: 8bit", "", body);
-      else {
-        parts.push('Content-Type: multipart/mixed; boundary="' + boundary + '"', "", "--" + boundary, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: 8bit", "", body);
-        for (const file of files) {
-          const encoded = wrapBase64(bytesToBase64(new Uint8Array(await file.arrayBuffer())));
-          const fallbackName = file.name.replace(/[^\x20-\x7E]/g, "_").replace(/["\\]/g, "_");
-          parts.push("--" + boundary, "Content-Type: " + (file.type || "application/octet-stream") + '; name="' + fallbackName + '"', "Content-Transfer-Encoding: base64", 'Content-Disposition: attachment; filename="' + fallbackName + '"; filename*=' + encodeFilename(file.name), "", encoded);
-        }
-        parts.push("--" + boundary + "--");
-      }
-      const raw = b64url(parts.join("\r\n"));
-      await api("/messages/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ raw }) });
-      $("compose-dialog").close(); $("compose-form").reset(); $("compose-file-list").replaceChildren(); toast("Message sent."); await loadInbox();
-    } catch (error) { toast(error.message); } finally { $("send-button").disabled = false; }
-  }
-  function renderSelectedFiles() {
-    const list = $("compose-file-list"); list.replaceChildren();
-    Array.from($("compose-files").files || []).forEach((file) => {
-      const item = document.createElement("div"); item.className = "selected-file";
-      const name = document.createElement("span"); name.textContent = file.name + " · " + formatSize(file.size);
-      item.append(name); list.append(item);
-    });
-  }
-  async function restoreSession() {
-    const params = new URLSearchParams(window.location.search);
-    if (params.has("oauth_error")) {
-      const reason = params.get("oauth_error");
-      toast(reason === "state" ? "Sign-in state check failed. Please try again." : reason === "denied" ? "Google sign-in was cancelled." : "Google sign-in failed: " + reason);
-      history.replaceState({}, document.title, window.location.pathname); return;
-    }
-    if (!window.KOS_MAIL_CONFIG || !window.KOS_MAIL_CONFIG.workerBaseUrl || window.KOS_MAIL_CONFIG.workerBaseUrl.includes("SET-WORKER")) return;
-    if (params.has("ticket")) {
-      status("Finishing secure sign-in…");
-      try {
-        const completed = await fetch(window.KOS_MAIL_CONFIG.workerBaseUrl.replace(/\/$/, "") + "/auth/complete", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket: params.get("ticket") }) });
-        if (!completed.ok) throw new Error(await completed.text());
-        history.replaceState({}, document.title, window.location.pathname);
-      } catch (error) { toast("Could not finish Google sign-in: " + error.message); return; }
-    }
-    try { const profile = await api("/profile"); setConnected(profile.emailAddress); clearStatus(); await loadInbox(); }
-    catch (_) { disconnectLocal(); }
-  }
-  $("connect-button").addEventListener("click", () => { if ($("connect-button").dataset.connected === "true") disconnect(true); else connect(); });
-  $("welcome-connect").addEventListener("click", connect); $("refresh-button").addEventListener("click", loadInbox);
-  $("compose-open").addEventListener("click", () => { if (!connected) { toast("Connect Gmail before composing."); return; } $("compose-dialog").showModal(); });
-  $("compose-form").addEventListener("submit", sendMessage); $("compose-files").addEventListener("change", renderSelectedFiles);
-  $("inbox-nav").addEventListener("click", () => { $("page-title").textContent = "Inbox"; loadInbox(); });
-  $("connect-button").dataset.connected = "false"; restoreSession();
+"use strict";
+const API=(window.KOS_MAIL_CONFIG&&window.KOS_MAIL_CONFIG.workerBaseUrl||"").replace(/\/$/,"")+"/api",MAX_ATTACHMENTS=25*1024*1024;
+let connected=false,currentMessage=null,composeContext=null;
+const $=id=>document.getElementById(id);
+const toast=message=>{const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),6000)};
+const status=message=>{const el=$("toast");clearTimeout(toast.timer);el.textContent=message;el.classList.add("show")};
+const clearStatus=()=>{clearTimeout(toast.timer);$("toast").classList.remove("show")};
+const b64url=value=>btoa(unescape(encodeURIComponent(value))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+function bytesToBase64(bytes){let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)}
+function base64ToBytes(value){const binary=atob(value.replace(/-/g,"+").replace(/_/g,"/")),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes}
+const decodePart=value=>{try{return new TextDecoder().decode(base64ToBytes(value))}catch(_){return ""}};
+function headers(list){const out={};(list||[]).forEach(h=>out[h.name.toLowerCase()]=h.value);return out}
+function collectParts(payload,out){if(!payload)return;out.push(payload);(payload.parts||[]).forEach(p=>collectParts(p,out))}
+function collectAttachments(payload,out){if(!payload)return;const filename=payload.filename||"",disp=(headers(payload.headers)["content-disposition"]||"").toLowerCase();if(filename||disp.includes("attachment"))out.push({filename:filename||"attachment",mimeType:payload.mimeType||"application/octet-stream",size:Number(payload.body&&payload.body.size||0),attachmentId:payload.body&&payload.body.attachmentId,data:payload.body&&payload.body.data});(payload.parts||[]).forEach(p=>collectAttachments(p,out))}
+function findBody(payload,mime){if(!payload)return "";if(payload.mimeType===mime&&payload.body&&payload.body.data)return decodePart(payload.body.data);for(const p of payload.parts||[]){const found=findBody(p,mime);if(found)return found}return ""}
+function formatSize(bytes){if(!bytes)return "Size unavailable";const units=["B","KB","MB","GB"];let n=bytes,i=0;while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(i?1:0)+" "+units[i]}
+async function api(path,options){if(!API||API.startsWith("/api"))throw Error("Set workerBaseUrl in mail/config.js before connecting Gmail.");const response=await fetch(API+path,Object.assign({credentials:"include"},options||{})),data=await response.clone().json().catch(async()=>({error:{message:await response.text().catch(()=>"")}}));if(response.status===401){disconnectLocal();throw Error("Gmail session expired. Connect Gmail again.")}if(!response.ok)throw Error(data.error&&data.error.message||"Gmail request failed ("+response.status+").");return data}
+function setConnected(email){connected=true;$("welcome-panel").classList.add("hidden");$("mail-layout").classList.remove("hidden");$("connection-label").textContent=email||"Gmail connected";$("connection-label").previousElementSibling.classList.add("connected");$("connect-button").textContent="Disconnect";$("connect-button").dataset.connected="true"}
+function disconnectLocal(){connected=false;currentMessage=null;$("welcome-panel").classList.remove("hidden");$("mail-layout").classList.add("hidden");$("connection-label").textContent="Not connected";$("connection-label").previousElementSibling.classList.remove("connected");$("connect-button").textContent="Connect Gmail";$("connect-button").dataset.connected="false";$("message-list").replaceChildren();$("message-view").replaceChildren()}
+async function disconnect(show){try{await fetch(API.replace(/\/api$/,"")+"/auth/logout",{method:"POST",credentials:"include"})}catch(_){}disconnectLocal();if(show)toast("Gmail disconnected.")}
+function connect(){const base=window.KOS_MAIL_CONFIG&&window.KOS_MAIL_CONFIG.workerBaseUrl;if(!base||base.includes("SET-WORKER")){toast("The kOS-Mail Worker URL is not configured.");return}status("Opening secure Google sign-in…");location.assign(base.replace(/\/$/,"")+"/auth/start")}
+async function loadInbox(query){if(!connected)return;$("refresh-button").disabled=true;try{const q=query||"",result=await api("/messages?labelIds=INBOX&maxResults=30"+(q?"&q="+encodeURIComponent(q):"")),list=$("message-list");$("inbox-count").textContent=result.messages&&result.messages.length?String(result.messages.length):"";list.replaceChildren();if(!result.messages||!result.messages.length){list.textContent=q?"No matching messages.":"Your inbox is empty.";return}for(const item of result.messages){const detail=await api("/messages/"+encodeURIComponent(item.id)+"?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date"),h=headers(detail.payload&&detail.payload.headers),row=document.createElement("button");row.className="message-row";const sender=document.createElement("strong"),subject=document.createElement("small"),snippet=document.createElement("p");sender.textContent=h.from||"(unknown sender)";subject.textContent=h.subject||"(no subject)";snippet.textContent=detail.snippet||"";row.append(sender,subject,snippet);row.addEventListener("click",()=>openMessage(item.id,row));list.append(row)}}catch(e){toast(e.message)}finally{$("refresh-button").disabled=false}}
+async function getAttachment(messageId,a){let encoded=a.data;if(!encoded&&a.attachmentId){const r=await api("/messages/"+encodeURIComponent(messageId)+"/attachments/"+encodeURIComponent(a.attachmentId));encoded=r.data}if(!encoded)throw Error("This attachment has no downloadable content.");return base64ToBytes(encoded)}
+async function downloadAttachment(id,a){try{const blob=new Blob([await getAttachment(id,a)],{type:a.mimeType||"application/octet-stream"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=a.filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){toast("Download failed: "+e.message)}}
+function safeEmailHtml(source,cidMap){const parsed=new DOMParser().parseFromString(source,"text/html"),allowed=new Set(["A","ABBR","B","BLOCKQUOTE","BR","CAPTION","CODE","DD","DIV","DL","DT","EM","H1","H2","H3","H4","HR","I","IMG","LI","OL","P","PRE","S","SMALL","SPAN","STRONG","SUB","SUP","TABLE","TBODY","TD","TH","THEAD","TR","U","UL"]);function walk(node){Array.from(node.childNodes).forEach(child=>{if(child.nodeType===8){child.remove();return}if(child.nodeType!==1)return;if(!allowed.has(child.tagName)){child.replaceWith(document.createTextNode(child.textContent||""));return}Array.from(child.attributes).forEach(attr=>{const n=attr.name.toLowerCase(),v=attr.value.trim();if(n.startsWith("on")||["srcset","style","class","id"].includes(n))child.removeAttribute(attr.name);else if(n==="href"&&child.tagName==="A"){if(!/^(https?:|mailto:)/i.test(v))child.removeAttribute(n);else{child.target="_blank";child.rel="noopener noreferrer"}}else if(n==="src"&&child.tagName==="IMG"){const cid=v.replace(/^cid:/i,"").replace(/[<>]/g,"");if(/^cid:/i.test(v)&&cidMap[cid])child.src=cidMap[cid];else child.removeAttribute(n)}else if(!["href","src","alt","title","width","height","colspan","rowspan","align","valign"].includes(n))child.removeAttribute(attr.name)});if(child.tagName==="IMG"&&!child.hasAttribute("src")){const note=document.createElement("span");note.textContent="[Remote image blocked]";child.replaceWith(note);return}walk(child)})}walk(parsed.body);return parsed.body.innerHTML}
+async function renderHtmlBody(id,html,parts,container){const cidMap={};for(const part of parts){const h=headers(part.headers),cid=(h["content-id"]||"").replace(/[<>]/g,"");if(!cid||!part.body||(!part.body.data&&!part.body.attachmentId)||!String(part.mimeType||"").startsWith("image/"))continue;try{const bytes=await getAttachment(id,{data:part.body.data,attachmentId:part.body.attachmentId});cidMap[cid]="data:"+part.mimeType+";base64,"+bytesToBase64(bytes)}catch(_){}}const frame=document.createElement("iframe");frame.className="email-html-frame";frame.title="Email HTML content";frame.setAttribute("sandbox","");frame.referrerPolicy="no-referrer";frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; font-src data:"><style>body{font:14px Arial,sans-serif;color:#202124;overflow-wrap:anywhere}img{max-width:100%;height:auto}table{max-width:100%;border-collapse:collapse}td,th{padding:4px;border:1px solid #ddd}a{color:#2457b8}</style></head><body>'+safeEmailHtml(html,cidMap)+'</body></html>';container.append(frame)}
+function emailAddress(value){const m=String(value||"").match(/<([^>]+)>/);return(m?m[1]:String(value||"")).trim()}
+function actionButton(label,fn){const b=document.createElement("button");b.type="button";b.className="mail-action";b.textContent=label;b.addEventListener("click",fn);return b}
+async function messageAction(action){if(!currentMessage)return;const id=currentMessage.id;try{if(action==="trash")await api("/messages/"+encodeURIComponent(id)+"/trash",{method:"POST"});else{const change=action==="archive"?{removeLabelIds:["INBOX"]}:action==="unread"?{addLabelIds:["UNREAD"]}:{[currentMessage.starred?"removeLabelIds":"addLabelIds"]:["STARRED"]};await api("/messages/"+encodeURIComponent(id)+"/modify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(change)})}toast(({trash:"Moved to Trash.",archive:"Archived.",unread:"Marked unread.",star:currentMessage.starred?"Star removed.":"Star added."})[action]);currentMessage=null;$("message-view").replaceChildren();await loadInbox($("search-input").value.trim())}catch(e){toast(e.message)}}
+async function openMessage(id,row){document.querySelectorAll(".message-row").forEach(el=>el.classList.remove("selected"));if(row)row.classList.add("selected");try{const data=await api("/messages/"+encodeURIComponent(id)+"?format=full"),h=headers(data.payload&&data.payload.headers),view=$("message-view");currentMessage={id,threadId:data.threadId,headers:h,text:findBody(data.payload,"text/plain"),starred:(data.labelIds||[]).includes("STARRED")};view.replaceChildren();const wrap=document.createElement("div");wrap.className="message-content";const subject=document.createElement("h2"),meta=document.createElement("div"),toolbar=document.createElement("div");subject.textContent=h.subject||"(no subject)";meta.className="message-meta";meta.textContent="From: "+(h.from||"Unknown")+"\nTo: "+(h.to||"You")+"\n"+(h.date||"");toolbar.className="message-toolbar";toolbar.append(actionButton("Reply",()=>startReply(false)),actionButton("Forward",()=>startReply(true)),actionButton("Archive",()=>messageAction("archive")),actionButton("Delete",()=>messageAction("trash")),actionButton(currentMessage.starred?"★ Unstar":"☆ Star",()=>messageAction("star")),actionButton("Mark unread",()=>messageAction("unread")));wrap.append(subject,meta,toolbar);const attachments=[];collectAttachments(data.payload,attachments);const parts=[];collectParts(data.payload,parts);const html=findBody(data.payload,"text/html");if(html){const note=document.createElement("p");note.className="privacy-note";note.textContent="HTML is shown in a restricted frame. Remote images and active embeds are blocked; inline images are supported.";wrap.append(note);await renderHtmlBody(id,html,parts,wrap)}else{const body=document.createElement("div");body.className="message-body";body.textContent=currentMessage.text||data.snippet||"This message has no readable text body.";wrap.append(body)}if(attachments.length){const section=document.createElement("section"),heading=document.createElement("h3");section.className="attachments-section";heading.textContent="Attachments ("+attachments.length+")";section.append(heading);attachments.forEach(a=>{const b=document.createElement("button"),name=document.createElement("strong"),size=document.createElement("small");b.type="button";b.className="attachment-download";name.textContent=a.filename;size.textContent=formatSize(a.size)+" · "+a.mimeType+" · Download";b.append(name,size);b.addEventListener("click",()=>downloadAttachment(id,a));section.append(b)});wrap.append(section)}view.append(wrap);await api("/messages/"+encodeURIComponent(id)+"/modify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({removeLabelIds:["UNREAD"]})})}catch(e){toast(e.message)}}
+function startReply(forward){if(!currentMessage)return;const original=currentMessage,h=original.headers,subject=h.subject||"";composeContext=forward?null:{threadId:original.threadId,headers:h};$("compose-dialog").querySelector("h2").textContent=forward?"Forward message":"Reply";$("compose-to").value=forward?"":emailAddress(h.replyto||h.from);$("compose-subject").value=forward?( /^fwd:/i.test(subject)?subject:"Fwd: "+subject):(/^re:/i.test(subject)?subject:"Re: "+subject);$("compose-body").value=forward?"\n\n---------- Forwarded message ----------\nFrom: "+(h.from||"")+"\nDate: "+(h.date||"")+"\nSubject: "+subject+"\nTo: "+(h.to||"")+"\n\n"+(original.text||""):"\n\nOn "+(h.date||"the previous message")+", "+(h.from||"they")+" wrote:\n"+(original.text||"").split("\n").map(line=>"> "+line).join("\n");$("compose-dialog").showModal()}
+function encodeFilename(name){return"UTF-8''"+encodeURIComponent(name).replace(/['()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase())}
+function wrapBase64(value){return value.match(/.{1,76}/g)?.join("\r\n")||""}
+async function sendMessage(event){event.preventDefault();if(!connected){toast("Connect Gmail before sending.");return}const to=$("compose-to").value.trim(),subject=$("compose-subject").value.trim(),body=$("compose-body").value,files=Array.from($("compose-files").files||[]);if(/[\r\n]/.test(to)){toast("Invalid recipient address.");return}if(files.reduce((n,f)=>n+f.size,0)>MAX_ATTACHMENTS){toast("Attachments exceed 25 MB total.");return}$("send-button").disabled=true;try{const boundary="kosmail_"+crypto.randomUUID().replace(/-/g,""),parts=["To: "+to,"Subject: "+subject.replace(/[\r\n]/g," "),"MIME-Version: 1.0"],rh=composeContext&&composeContext.headers||{};if(rh["message-id"]){parts.push("In-Reply-To: "+rh["message-id"],"References: "+(rh.references?rh.references+" ":"")+rh["message-id"])}if(!files.length)parts.push("Content-Type: text/plain; charset=UTF-8","Content-Transfer-Encoding: 8bit","",body);else{parts.push('Content-Type: multipart/mixed; boundary="'+boundary+'"',"","--"+boundary,"Content-Type: text/plain; charset=UTF-8","Content-Transfer-Encoding: 8bit","",body);for(const file of files){const encoded=wrapBase64(bytesToBase64(new Uint8Array(await file.arrayBuffer()))),name=file.name.replace(/[^\x20-\x7E]/g,"_").replace(/["\\]/g,"_");parts.push("--"+boundary,"Content-Type: "+(file.type||"application/octet-stream")+'; name="'+name+'"',"Content-Transfer-Encoding: base64",'Content-Disposition: attachment; filename="'+name+'"; filename*='+encodeFilename(file.name),"",encoded)}parts.push("--"+boundary+"--")}const payload={raw:b64url(parts.join("\r\n"))};if(composeContext&&composeContext.threadId)payload.threadId=composeContext.threadId;await api("/messages/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});$("compose-dialog").close();$("compose-form").reset();$("compose-file-list").replaceChildren();composeContext=null;$("compose-dialog").querySelector("h2").textContent="Compose";toast("Message sent.");await loadInbox($("search-input").value.trim())}catch(e){toast(e.message)}finally{$("send-button").disabled=false}}
+function renderSelectedFiles(){const list=$("compose-file-list");list.replaceChildren();Array.from($("compose-files").files||[]).forEach(f=>{const item=document.createElement("div");item.className="selected-file";item.textContent=f.name+" · "+formatSize(f.size);list.append(item)})}
+async function restoreSession(){const params=new URLSearchParams(location.search);if(params.has("oauth_error")){const reason=params.get("oauth_error");toast(reason==="state"?"Sign-in state check failed. Please try again.":reason==="denied"?"Google sign-in was cancelled.":"Google sign-in failed: "+reason);history.replaceState({},document.title,location.pathname);return}if(!window.KOS_MAIL_CONFIG||!window.KOS_MAIL_CONFIG.workerBaseUrl||window.KOS_MAIL_CONFIG.workerBaseUrl.includes("SET-WORKER"))return;if(params.has("ticket")){status("Finishing secure sign-in…");try{const r=await fetch(window.KOS_MAIL_CONFIG.workerBaseUrl.replace(/\/$/,"")+"/auth/complete",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({ticket:params.get("ticket")})});if(!r.ok)throw Error(await r.text());history.replaceState({},document.title,location.pathname)}catch(e){toast("Could not finish Google sign-in: "+e.message);return}}try{const profile=await api("/profile");setConnected(profile.emailAddress);clearStatus();await loadInbox()}catch(_){disconnectLocal()}}
+$("connect-button").addEventListener("click",()=>{$("connect-button").dataset.connected==="true"?disconnect(true):connect()});$("welcome-connect").addEventListener("click",connect);$("refresh-button").addEventListener("click",()=>loadInbox($("search-input").value.trim()));$("search-form").addEventListener("submit",e=>{e.preventDefault();loadInbox($("search-input").value.trim())});$("compose-open").addEventListener("click",()=>{if(!connected){toast("Connect Gmail before composing.");return}composeContext=null;$("compose-dialog").querySelector("h2").textContent="Compose";$("compose-dialog").showModal()});$("compose-form").addEventListener("submit",sendMessage);$("compose-files").addEventListener("change",renderSelectedFiles);$("inbox-nav").addEventListener("click",()=>{$("page-title").textContent="Inbox";$("search-input").value="";loadInbox()});$("connect-button").dataset.connected="false";restoreSession();
 })();
