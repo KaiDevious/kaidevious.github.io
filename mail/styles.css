@@ -228,3 +228,18 @@ input:focus,textarea:focus{border-color:#1a73e8;box-shadow:0 0 0 1px #1a73e8}
 :root[data-theme] #settings-dialog .settings-section{background:var(--kos-surface2)!important;border-color:var(--kos-border)!important}
 :root[data-theme] #settings-dialog .settings-description,:root[data-theme] #settings-dialog .file-help{color:var(--kos-muted)!important}
 :root[data-theme] #settings-dialog select,:root[data-theme] #settings-dialog input[type=file]{background:var(--kos-bg)!important;border-color:var(--kos-border)!important;color:var(--kos-fg)!important}
+
+/* Playlist controls */
+.playlist-add-row{display:flex;gap:9px;align-items:center}
+.playlist-add-row select{flex:1}
+.playlist-heading{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+#playlist-count{color:var(--muted);font-size:12px}
+.music-playlist{list-style:none;margin:0;padding:0;display:grid;gap:7px;max-height:220px;overflow:auto}
+.playlist-empty{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px;text-align:center}
+.playlist-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:0}
+.playlist-item.playing{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--bg))}
+.playlist-track-name{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.playlist-item-actions{display:flex;gap:5px;flex:none}
+.playlist-item-actions button{min-width:30px;height:30px;padding:3px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer}
+.playlist-item-actions button:disabled{opacity:.35;cursor:default}
+@media(max-width:480px){.playlist-add-row{flex-direction:column;align-items:stretch}.playlist-add-row button{width:100%}}
