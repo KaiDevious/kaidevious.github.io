@@ -150,6 +150,7 @@ async function handle(request, env) {
   }
 
   if (url.pathname === "/auth/logout" && request.method === "POST") {
+    if (origin !== (env.FRONTEND_ORIGIN || "https://kaidevious.github.io")) return response("Origin check failed.", 403, corsHeaders);
     const session = await verifySession(request, env);
     if (session) {
       await fetch("https://oauth2.googleapis.com/revoke?token=" + encodeURIComponent(session.refresh_token), { method: "POST" });
