@@ -211,3 +211,20 @@ input:focus,textarea:focus{border-color:#1a73e8;box-shadow:0 0 0 1px #1a73e8}
 :root[data-theme="glass"] .theme-button .moon{display:none}
 :root[data-theme="glass"] .theme-button{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.22);backdrop-filter:blur(7px) saturate(1.8) brightness(1.06);-webkit-backdrop-filter:blur(7px) saturate(1.8) brightness(1.06)}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+/* Settings and built-in music player */
+#settings-dialog{width:min(520px,calc(100% - 28px));max-height:min(86vh,760px);overflow:auto;border:1px solid var(--line);border-radius:22px;padding:26px;background:var(--panel);color:var(--text);box-shadow:0 28px 90px #0008}
+#settings-dialog::backdrop{background:rgba(3,6,12,.68);backdrop-filter:blur(5px)}
+.settings-form{display:grid;gap:18px}
+.settings-section{display:grid;gap:12px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
+.settings-section h3{margin:0;font-size:17px}
+.settings-description{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.settings-section label{font-size:13px;font-weight:650;color:var(--text)}
+.settings-section select,.settings-section input[type=file]{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.settings-section input[type=range]{width:100%;accent-color:var(--accent)}
+.music-controls{display:flex;gap:10px;flex-wrap:wrap}
+.music-controls button{min-width:105px}
+#music-status{min-height:20px}
+:root[data-theme] #settings-dialog .settings-section{background:var(--kos-surface2)!important;border-color:var(--kos-border)!important}
+:root[data-theme] #settings-dialog .settings-description,:root[data-theme] #settings-dialog .file-help{color:var(--kos-muted)!important}
+:root[data-theme] #settings-dialog select,:root[data-theme] #settings-dialog input[type=file]{background:var(--kos-bg)!important;border-color:var(--kos-border)!important;color:var(--kos-fg)!important}
