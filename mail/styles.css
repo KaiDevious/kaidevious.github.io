@@ -195,3 +195,19 @@ input:focus,textarea:focus{border-color:#1a73e8;box-shadow:0 0 0 1px #1a73e8}
 :root[data-theme="glass"] .message-row:hover,:root[data-theme="glass"] .message-row.selected{background:rgba(255,255,255,.13)!important}
 :root[data-theme="glass"] input,:root[data-theme="glass"] textarea,:root[data-theme="glass"] .search-form{background:rgba(0,0,0,.18)!important}
 @media(prefers-reduced-motion:reduce){:root[data-theme="glass"] body{animation:none!important}}
+
+
+/* kOS site-style theme switch: compact icon button that cycles palettes. */
+.theme-button{width:36px;height:36px;flex:none;border-radius:10px;border:1px solid var(--kos-border);background:var(--kos-surface);color:var(--kos-fg);display:grid;place-items:center;cursor:pointer;padding:0;transition:border-color .18s,background .18s,transform .18s}
+.theme-button:hover{border-color:var(--kos-muted);transform:translateY(-1px)}
+.theme-button:focus-visible{outline:2px solid var(--kos-accent);outline-offset:3px}
+.theme-button svg{width:18px;height:18px}
+.theme-button .sun,.theme-button .flame,.theme-button .drop{display:none}
+:root[data-theme="light"] .theme-button .sun{display:block}
+:root[data-theme="light"] .theme-button .moon{display:none}
+:root[data-theme="warm"] .theme-button .flame{display:block}
+:root[data-theme="warm"] .theme-button .moon{display:none}
+:root[data-theme="glass"] .theme-button .drop{display:block}
+:root[data-theme="glass"] .theme-button .moon{display:none}
+:root[data-theme="glass"] .theme-button{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.22);backdrop-filter:blur(7px) saturate(1.8) brightness(1.06);-webkit-backdrop-filter:blur(7px) saturate(1.8) brightness(1.06)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
