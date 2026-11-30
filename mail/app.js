@@ -4,7 +4,9 @@
   const API = "https://gmail.googleapis.com/gmail/v1/users/me";
   let tokenClient = null, accessToken = null, messages = [];
   const $ = (id) => document.getElementById(id);
-  const toast = (message) => { const el = $("toast"); el.textContent = message; el.classList.add("show"); window.clearTimeout(toast.timer); toast.timer = window.setTimeout(() => el.classList.remove("show"), 3500); };
+  const toast = (message) => { const el = $("toast"); el.textContent = message; el.classList.add("show"); window.clearTimeout(toast.timer); toast.timer = window.setTimeout(() => el.classList.remove("show"), 5000); };
+  const status = (message) => { const el = $("toast"); window.clearTimeout(toast.timer); el.textContent = message; el.classList.add("show"); };
+  const clearStatus = () => { window.clearTimeout(toast.timer); $("toast").classList.remove("show"); };
   const b64url = (value) => btoa(unescape(encodeURIComponent(value))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const decodePart = (value) => { try { return decodeURIComponent(escape(atob(value.replace(/-/g, "+").replace(/_/g, "/")))); } catch (_) { return ""; } };
   function headers(list) { const out = {}; (list || []).forEach((h) => { out[h.name.toLowerCase()] = h.value; }); return out; }
@@ -28,10 +30,16 @@
     if (!clientId || clientId.includes("PASTE_")) { toast("Add your Google Web OAuth client ID in mail/config.js first."); return; }
     if (!window.google || !google.accounts || !google.accounts.oauth2) { toast("Google sign-in is still loading. Try again in a moment."); return; }
     tokenClient = google.accounts.oauth2.initTokenClient({ client_id: clientId, scope: SCOPES, callback: async (response) => {
-      if (response.error) { toast("Google sign-in was not completed."); return; }
+      if (response.error || !response.access_token) { status("Google sign-in failed: " + (response.error_description || response.error || "No access token was returned.")); return; }
       accessToken = response.access_token;
-      try { const profile = await api("/profile"); setConnected(profile.emailAddress); await loadInbox(); } catch (error) { toast(error.message); }
+      status("Google connected. Checking Gmail access…");
+      try { const profile = await api("/profile"); setConnected(profile.emailAddress); clearStatus(); await loadInbox(); }
+      catch (error) { status("Gmail connection failed: " + error.message); }
+    }, error_callback: (error) => {
+      const reason = error && error.type ? error.type : "unknown popup error";
+      status("Google sign-in did not finish (" + reason + "). Try Connect Gmail again.");
     }});
+    status("Waiting for Google sign-in…");
     tokenClient.requestAccessToken({ prompt: "consent" });
   }
   async function loadInbox() {
