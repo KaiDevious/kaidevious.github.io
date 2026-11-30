@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="kOS-Mail — a private, browser-based email client.">
+  <title>kOS-Mail</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="./config.js"></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="./" aria-label="kOS-Mail home"><span class="brand-mark">k</span><span>kOS<span class="brand-light">-Mail</span></span></a>
+      <button class="compose-button" id="compose-open">＋ <span>Compose</span></button>
+      <nav aria-label="Mailbox">
+        <button class="nav-item active" id="inbox-nav"><span>▣</span> Inbox <span class="nav-count" id="inbox-count"></span></button>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span id="connection-label">Not connected</span></div>
+    </aside>
+    <main class="main-panel">
+      <header class="topbar">
+        <div><p class="eyebrow">YOUR MAILSPACE</p><h1 id="page-title">Inbox</h1></div>
+        <div class="top-actions">
+          <button class="icon-button" id="refresh-button" aria-label="Refresh inbox" title="Refresh">↻</button>
+          <button class="account-button" id="connect-button">Connect Gmail</button>
+        </div>
+      </header>
+      <section class="welcome" id="welcome-panel">
+        <div class="welcome-icon">✉</div>
+        <p class="eyebrow">WELCOME TO KOS-MAIL</p>
+        <h2>Your inbox, on your terms.</h2>
+        <p>Connect a Google account to read and send email. Your access token stays in this browser session and is never sent to kOS Cloud.</p>
+        <button class="primary-button" id="welcome-connect">Connect Gmail <span>→</span></button>
+        <p class="fine-print">Google sign-in requires a configured Web OAuth client ID. See the setup notes in the repository.</p>
+      </section>
+      <section class="mail-layout hidden" id="mail-layout">
+        <div class="message-list" id="message-list" aria-label="Messages"></div>
+        <article class="message-view" id="message-view">
+          <div class="empty-message"><span>✉</span><h2>Select a message</h2><p>Choose an email from your inbox to read it here.</p></div>
+        </article>
+      </section>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+  <dialog id="compose-dialog">
+    <form id="compose-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">NEW MESSAGE</p><h2>Compose</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+      <label>To<input id="compose-to" type="email" required placeholder="name@example.com"></label>
+      <label>Subject<input id="compose-subject" type="text" placeholder="Subject"></label>
+      <label>Message<textarea id="compose-body" rows="9" required placeholder="Write your message…"></textarea></label>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="send-button" value="send">Send ↗</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
