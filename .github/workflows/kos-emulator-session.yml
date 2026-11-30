@@ -31,12 +31,6 @@ jobs:
       - name: Check out kOS
         uses: actions/checkout@v4
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
       - name: Install host display and browser-streaming tools
         run: |
           sudo apt-get update
@@ -55,14 +49,23 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
 
-      - name: Build kOS PhoneOS APK
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
+      - name: Validate PhoneOS artifact access
+        env:
+          PHONEOS_READ_TOKEN: ${{ secrets.KOS_PHONEOS_READ_TOKEN }}
+        run: |
+          if [ -z "$PHONEOS_READ_TOKEN" ]; then
+            echo "::error::Add KOS_PHONEOS_READ_TOKEN as a repository Actions secret. It needs Actions: read access to KaiDevious/kOS-PhoneOS."
+            exit 1
+          fi
 
-      - name: Compile PhoneOS
-        working-directory: Phone/android
-        run: gradle --no-daemon assembleDebug
+      - name: Download native PhoneOS emulator APK
+        uses: actions/download-artifact@v4
+        with:
+          name: kos-phoneos-emulator-apk
+          github-token: ${{ secrets.KOS_PHONEOS_READ_TOKEN }}
+          repository: KaiDevious/kOS-PhoneOS
+          run-id: 46344900518
+          path: /tmp/kos-phoneos-apk
 
       - name: Create Android 15 virtual device
         env:
@@ -107,8 +110,9 @@ jobs:
             echo "::error::Android 15 did not finish booting within 7.5 minutes."
             exit 1
           fi
-          adb install -r Phone/android/app/build/outputs/apk/debug/app-debug.apk
-          echo "Android 15 booted and kOS PhoneOS APK installed."
+          test -s /tmp/kos-phoneos-apk/app-emulator-debug.apk
+          adb install -r /tmp/kos-phoneos-apk/app-emulator-debug.apk
+          echo "Android 15 booted and native PhoneOS emulator APK installed."
 
       - name: Start password-protected browser display
         env:
