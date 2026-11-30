@@ -146,3 +146,52 @@ input:focus,textarea:focus{border-color:#1a73e8;box-shadow:0 0 0 1px #1a73e8}
 .message-view:fullscreen .message-content,.message-view.fullscreen-fallback .message-content{max-width:1100px;margin:0 auto}
 .message-view:fullscreen .email-html-frame,.message-view.fullscreen-fallback .email-html-frame{height:calc(100vh - 330px);min-height:360px}
 @media(max-width:760px){.top-actions{flex-wrap:wrap}.theme-picker-label{display:none}.theme-select{min-width:98px;padding:8px 20px 8px 10px}.message-view:fullscreen,.message-view.fullscreen-fallback{padding:14px}}
+
+
+/* Complete kOS theme coverage: apply the palette to every Mail surface. */
+:root[data-theme="dark"],:root[data-theme="light"],:root[data-theme="warm"],:root[data-theme="glass"]{
+  --kos-faint:color-mix(in srgb,var(--kos-muted) 72%,var(--kos-bg));
+  --kos-panel-shadow:0 12px 36px rgba(0,0,0,.16);
+  color-scheme:dark;
+}
+:root[data-theme] body{background:var(--kos-bg)!important;color:var(--kos-fg)!important}
+:root[data-theme] .app-shell,:root[data-theme] .main-panel{background:transparent!important;color:var(--kos-fg)}
+:root[data-theme] .sidebar{background:var(--kos-surface)!important;border-color:var(--kos-border)!important;color:var(--kos-fg)}
+:root[data-theme] .brand{color:var(--kos-fg)!important}
+:root[data-theme] .brand-light,:root[data-theme] .sidebar-bottom,:root[data-theme] .eyebrow,:root[data-theme] .fine-print{color:var(--kos-muted)!important}
+:root[data-theme] .brand-mark,:root[data-theme] .welcome-icon{background:var(--kos-surface2)!important;color:var(--kos-accent)!important;border:1px solid var(--kos-border)}
+:root[data-theme] .compose-button,:root[data-theme] .primary-button,:root[data-theme] .account-button{background:var(--kos-blue)!important;color:#fff!important;border:1px solid var(--kos-border)!important;box-shadow:none}
+:root[data-theme] .nav-item{color:var(--kos-muted)!important}
+:root[data-theme] .nav-item.active{background:var(--kos-surface2)!important;color:var(--kos-fg)!important}
+:root[data-theme] .nav-item:hover,:root[data-theme] .icon-button:hover{background:var(--kos-surface2)!important}
+:root[data-theme] .icon-button,:root[data-theme] .theme-select{background:var(--kos-surface2)!important;border-color:var(--kos-border)!important;color:var(--kos-fg)!important}
+:root[data-theme] .mail-layout,:root[data-theme] .message-column,:root[data-theme] .message-list,:root[data-theme] .message-view{background:var(--kos-surface)!important;border-color:var(--kos-border)!important;color:var(--kos-fg)!important}
+:root[data-theme] .message-row{background:transparent!important;color:var(--kos-fg)!important;border-color:var(--kos-border)!important}
+:root[data-theme] .message-row strong,:root[data-theme] .message-row small{color:var(--kos-fg)!important}
+:root[data-theme] .message-row p,:root[data-theme] .message-meta,:root[data-theme] .empty-message{color:var(--kos-muted)!important}
+:root[data-theme] .message-row:hover{background:var(--kos-surface2)!important}
+:root[data-theme] .message-row.selected{background:color-mix(in srgb,var(--kos-blue) 24%,var(--kos-surface))!important;box-shadow:inset 3px 0 var(--kos-accent)!important}
+:root[data-theme] .message-content h2,:root[data-theme] .empty-message h2,:root[data-theme] .welcome h2{color:var(--kos-fg)!important}
+:root[data-theme] .welcome{background:var(--kos-surface)!important;border-color:var(--kos-border)!important;color:var(--kos-fg)!important;box-shadow:var(--kos-panel-shadow)}
+:root[data-theme] .welcome>p:not(.eyebrow){color:var(--kos-muted)!important}
+:root[data-theme] .search-form{background:var(--kos-surface)!important;border-color:var(--kos-border)!important}
+:root[data-theme] input,:root[data-theme] textarea{background:var(--kos-bg)!important;border-color:var(--kos-border)!important;color:var(--kos-fg)!important}
+:root[data-theme] input::placeholder,:root[data-theme] textarea::placeholder{color:var(--kos-muted)!important}
+:root[data-theme] .mail-action,:root[data-theme] .secondary-button{background:var(--kos-surface2)!important;border-color:var(--kos-border)!important;color:var(--kos-fg)!important}
+:root[data-theme] .mail-action:hover,:root[data-theme] .secondary-button:hover{background:color-mix(in srgb,var(--kos-blue) 24%,var(--kos-surface2))!important}
+:root[data-theme] .attachments-section{border-color:var(--kos-border)!important}
+:root[data-theme] .attachments-section h3,:root[data-theme] .attachment-download,:root[data-theme] .attachment-preview{color:var(--kos-fg)!important}
+:root[data-theme] .attachment-download,:root[data-theme] .attachment-preview,:root[data-theme] .selected-file,:root[data-theme] .xml-body{background:var(--kos-surface2)!important;border-color:var(--kos-border)!important}
+:root[data-theme] .attachment-download small,:root[data-theme] .file-help{color:var(--kos-muted)!important}
+:root[data-theme] .remote-image-controls{background:var(--kos-surface2)!important;border-color:var(--kos-border)!important}
+:root[data-theme] .remote-image-notice,:root[data-theme] .privacy-note{color:var(--kos-muted)!important}
+:root[data-theme] .toast{background:var(--kos-surface2)!important;border-color:var(--kos-border)!important;color:var(--kos-fg)!important}
+:root[data-theme] dialog{background:var(--kos-surface)!important;border-color:var(--kos-border)!important;color:var(--kos-fg)!important}
+:root[data-theme] dialog::backdrop{background:rgba(0,0,0,.68)}
+:root[data-theme] label{color:var(--kos-muted)!important}
+:root[data-theme] .status-dot.connected{background:var(--kos-accent);box-shadow:0 0 12px var(--kos-glow)}
+:root[data-theme="glass"] body{background:radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.16),transparent 45%),radial-gradient(ellipse at 85% 22%,rgba(160,170,190,.16),transparent 48%),radial-gradient(ellipse at 70% 90%,rgba(120,130,150,.18),transparent 48%),#16181c!important;background-attachment:fixed!important}
+:root[data-theme="glass"] .sidebar,:root[data-theme="glass"] .mail-layout,:root[data-theme="glass"] .message-column,:root[data-theme="glass"] .message-list,:root[data-theme="glass"] .message-view,:root[data-theme="glass"] .welcome,:root[data-theme="glass"] dialog{background:rgba(255,255,255,.075)!important;backdrop-filter:blur(22px) saturate(1.55);-webkit-backdrop-filter:blur(22px) saturate(1.55);border-color:rgba(255,255,255,.2)!important}
+:root[data-theme="glass"] .message-row:hover,:root[data-theme="glass"] .message-row.selected{background:rgba(255,255,255,.13)!important}
+:root[data-theme="glass"] input,:root[data-theme="glass"] textarea,:root[data-theme="glass"] .search-form{background:rgba(0,0,0,.18)!important}
+@media(prefers-reduced-motion:reduce){:root[data-theme="glass"] body{animation:none!important}}
