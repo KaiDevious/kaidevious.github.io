@@ -61,7 +61,11 @@ jobs:
       - name: Read existing Appetize build ID
         id: existing
         shell: bash
-        run: echo "build_id=$(node -e \"const c=require('./Phone/emulator.json');process.stdout.write(c.buildId||'')\")" >> "$GITHUB_OUTPUT"
+        run: |
+          node <<'NODE' >> "$GITHUB_OUTPUT"
+          const config = require("./Phone/emulator.json");
+          console.log("build_id=" + (config.buildId || ""));
+          NODE
 
       - name: Upload Android app to Appetize
         id: appetize
