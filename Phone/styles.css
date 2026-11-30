@@ -5,3 +5,41 @@ body[data-theme=light]{--bg:#dfe4ec;--panel:rgba(249,251,255,.82);--panel2:rgba(
 body[data-theme=lamplight]{--bg:#17120d;--panel:rgba(43,32,21,.86);--panel2:rgba(59,44,29,.8);--line:rgba(240,207,160,.13);--text:#f2e7d4;--muted:#bba886;--accent:#e0a45b;--accent2:#9c622d;background:radial-gradient(ellipse at 80% 10%,#b77a3433,transparent 38%),var(--bg)}
 body[data-theme=glass]{--bg:#272d37;--panel:rgba(76,84,98,.48);--panel2:rgba(111,121,139,.25);--line:rgba(255,255,255,.2);--text:#f4f6fa;--muted:#c0c8d4;--accent:#c1d1e8;--accent2:#7388a7;--shadow:0 22px 65px rgba(0,0,0,.18);background:radial-gradient(ellipse at 80% 10%,#a6b8d533,transparent 38%),linear-gradient(130deg,#303844,#1e242d)}body[data-theme=glass] .sidebar{background:#222a35a8}
 @media(max-width:1050px){.desktop{grid-template-columns:210px minmax(0,1fr)}.main{padding:0 25px}.hero-card{grid-column:span 7}.quick-card{grid-column:span 5}.stat-card{grid-column:span 6}.app-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Functional PhoneOS browser apps */
+:root{--ui-brightness:1}
+body{filter:brightness(var(--ui-brightness));}
+.inline-form{display:grid;gap:12px;margin-bottom:18px}
+.inline-form.horizontal{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,auto) minmax(120px,auto);align-items:center}
+.inline-form input,.inline-form textarea,.inline-form select{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px;color:var(--text);font:inherit;font-size:12px;outline:none}
+.inline-form input:focus,.inline-form textarea:focus{border-color:var(--accent)}
+.inline-form textarea{resize:vertical;min-height:95px}
+.notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px}
+.note-card small{display:block;margin-top:15px;color:var(--muted);font-size:9px}
+.note-body{white-space:normal;overflow-wrap:anywhere}
+.task-done{text-decoration:line-through;opacity:.55}
+.task-list input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
+.upload-label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.gallery-item{min-width:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel2)}
+.gallery-item img{width:100%;height:150px;object-fit:cover;display:block}
+.gallery-item>div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px}
+.gallery-item b{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.media-card{max-width:760px;margin:0 auto}
+.media-art{width:110px;height:110px;margin:0 auto 18px;border-radius:22px;display:grid;place-items:center;font-size:54px;color:var(--accent);background:linear-gradient(145deg,var(--panel2),rgba(80,120,190,.24));border:1px solid var(--line)}
+.media-card>h3,.media-card>#media-status{text-align:center}
+.media-card audio{width:100%;margin:18px 0}
+.calculator{max-width:390px;margin:0 auto}
+.calculator output{display:block;text-align:right;font-size:32px;font-weight:700;letter-spacing:.03em;padding:18px 12px;margin-bottom:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-key{min-height:56px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:17px;font-weight:600}
+.calc-key:hover{border-color:var(--accent);background:rgba(100,149,244,.12)}
+.calc-op{color:var(--accent)}
+.calc-key[data-calc="="]{background:var(--accent);color:#101a2b}
+.empty-state{grid-column:1/-1;color:var(--muted);font-size:12px}
+.focus-mode .hero-card:after,.focus-mode .eyebrow{opacity:.28}
+.focus-mode .sidebar{opacity:.72}
+.setting-row .range{max-width:220px}
+.settings-panel .setting-row{gap:25px}
+@media(max-width:900px){.notes-grid{grid-template-columns:1fr}.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.inline-form.horizontal{grid-template-columns:1fr}.main{padding:0 20px}}
