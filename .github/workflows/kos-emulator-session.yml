@@ -70,9 +70,17 @@ jobs:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           AVDMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name avdmanager | sort -V | tail -n 1)"
+          test -n "$AVDMANAGER"
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo "no" | "$AVDMANAGER" create avd -n kOS-Android15 -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force
-          mkdir -p "$HOME/.android"
-          printf 'hw.keyboard=yes\nhw.ramSize=4096\nvm.heapSize=512\n' >> "$HOME/.android/avd/kOS-Android15.avd/config.ini"
+          AVD_DIR="$ANDROID_AVD_HOME/kOS-Android15.avd"
+          mkdir -p "$AVD_DIR"
+          touch "$AVD_DIR/config.ini"
+          printf '\nhw.keyboard=yes\nhw.ramSize=4096\nvm.heapSize=512\n' >> "$AVD_DIR/config.ini"
+          test -s "$AVD_DIR/config.ini"
+          echo "AVD config ready at $AVD_DIR/config.ini"
 
       - name: Boot Android and install kOS PhoneOS
         env:
