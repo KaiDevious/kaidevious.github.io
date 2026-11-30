@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10141b">
+  <meta name="description" content="kOS Emulator — Android 15 browser workspace">
+  <title>kOS Emulator</title>
+  <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="../Phone/" aria-label="Return to kOS PhoneOS">
+        <span class="brand-mark">k</span>
+        <span><b>kOS</b><small>EMULATOR</small></span>
+      </a>
+      <div class="top-meta">
+        <span class="runtime-state" id="runtime-state"><i></i><span>Session not connected</span></span>
+        <button class="icon-button" id="fullscreen-button" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">KOS ECOSYSTEM / VIRTUAL DEVICE</p>
+          <h1>Your Android workspace.</h1>
+          <p class="intro-copy">A real Android 15 device with kOS PhoneOS, streamed to your browser.</p>
+        </div>
+        <div class="build-chip"><span>DEVICE</span><b>Pixel · Android 15</b></div>
+      </section>
+
+      <section class="emulator-layout" aria-label="Emulator workspace">
+        <div class="device-stage">
+          <div class="device-frame" id="device-frame">
+            <div class="device-camera"></div>
+            <div class="device-screen" id="device-screen">
+              <div class="standby" id="standby">
+                <div class="standby-mark">k</div>
+                <p class="standby-title">kOS Emulator</p>
+                <p class="standby-copy" id="standby-copy">Start a free session from the GitHub Actions workflow, then paste its browser URL here.</p>
+                <span class="standby-status"><i></i><span id="standby-status-text">Waiting for session</span></span>
+              </div>
+              <iframe id="runtime-frame" title="Android 15 emulator stream" allow="clipboard-read; clipboard-write; fullscreen" referrerpolicy="no-referrer" hidden></iframe>
+            </div>
+            <div class="device-home-indicator"></div>
+          </div>
+          <div class="device-caption"><span>VIRTUAL DEVICE</span><b>kOS PhoneOS · Android 15</b></div>
+        </div>
+
+        <aside class="control-panel">
+          <div class="panel-heading"><div><p class="eyebrow">DEVICE CONTROLS</p><h2>Session</h2></div><span class="live-dot" id="live-dot"></span></div>
+          <div class="control-grid">
+            <button class="control-key" type="button" disabled><span>‹</span><small>Back</small></button>
+            <button class="control-key" type="button" disabled><span>⌂</span><small>Home</small></button>
+            <button class="control-key" type="button" disabled><span>▢</span><small>Recents</small></button>
+          </div>
+          <div class="panel-divider"></div>
+          <div class="device-info">
+            <div><span>Runtime</span><b id="runtime-name">GitHub-hosted Android 15</b></div>
+            <div><span>Connection</span><b id="connection-value">Waiting</b></div>
+            <div><span>Session length</span><b>30 minutes</b></div>
+          </div>
+          <label class="session-label" for="session-url">Temporary session URL</label>
+          <input id="session-url" class="session-input" type="url" inputmode="url" autocomplete="url" placeholder="https://….trycloudflare.com/vnc.html?…" spellcheck="false">
+          <button class="launch-button" id="launch-button" type="button">Connect to Android</button>
+          <p class="panel-note" id="panel-note">Start the “kOS Android 15 browser session” workflow in GitHub Actions. Copy the Browser URL from its run summary and paste it above. The viewer will ask for your VNC password.</p>
+          <button class="text-button" id="retry-button" type="button" hidden>Reconnect</button>
+        </aside>
+      </section>
+
+      <section class="notice">
+        <span class="notice-icon">i</span>
+        <p><b>Free, temporary session.</b> Android and kOS PhoneOS run on a GitHub-hosted runner. Each session is limited to 30 minutes and shuts down automatically. The stream is password-protected; never share your VNC password.</p>
+      </section>
+    </main>
+    <footer><span>kOS EMULATOR <b>·</b> DEVELOPMENT BUILD</span><a href="../Phone/">Back to PhoneOS</a></footer>
+  </div>
+  <script src="runtime.config.js?v=2"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>
