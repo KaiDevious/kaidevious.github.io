@@ -120,3 +120,9 @@ body *{
 .version-counter .version-new{transform:translateY(-125%);animation:phoneos-version-rise .65s ease-out forwards!important}
 @keyframes phoneos-version-drop{to{transform:translateY(125%);opacity:0}}
 @keyframes phoneos-version-rise{to{transform:translateY(0);opacity:1}}
+
+
+/* Embedded first-party kOS-Mail app view */
+.mail-app-host{width:100%;min-width:0;}
+.mail-app-frame{display:block;width:100%;height:calc(100vh - 165px);min-height:640px;border:1px solid var(--line);border-radius:12px;background:var(--panel);}
+@media(max-width:900px){.mail-app-frame{height:calc(100vh - 135px);min-height:620px;}}
