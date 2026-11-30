@@ -9,7 +9,7 @@ body[data-theme=glass]{--bg:#272d37;--panel:rgba(76,84,98,.48);--panel2:rgba(111
 
 /* Functional PhoneOS browser apps */
 :root{--ui-brightness:1}
-body{filter:brightness(var(--ui-brightness));}
+
 .inline-form{display:grid;gap:12px;margin-bottom:18px}
 .inline-form.horizontal{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,auto) minmax(120px,auto);align-items:center}
 .inline-form input,.inline-form textarea,.inline-form select{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px;color:var(--text);font:inherit;font-size:12px;outline:none}
@@ -43,3 +43,26 @@ body{filter:brightness(var(--ui-brightness));}
 .setting-row .range{max-width:220px}
 .settings-panel .setting-row{gap:25px}
 @media(max-width:900px){.notes-grid{grid-template-columns:1fr}.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.inline-form.horizontal{grid-template-columns:1fr}.main{padding:0 20px}}
+
+
+/* Performance mode: avoid expensive full-screen compositing and blur on lower-powered browsers */
+:root{font-family:Segoe UI,Arial,sans-serif}
+body{background:var(--bg)}
+.sidebar,.card,.date-card,.connection,.status-pill,.app-tile,.list-item,.toggle-row,.settings-menu,.settings-panel{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.sidebar{background:#121821}
+.card,.date-card,.connection,.status-pill,.settings-menu,.settings-panel{box-shadow:0 5px 18px rgba(0,0,0,.12)}
+.hero-card{background:#1b2b45}
+.hero-card:after{display:none}
+.nav-item,.app-tile,.primary,.secondary,.small-button,.switch,#toast{transition:none}
+.app-tile:hover{transform:none}
+.nav-item:hover,.secondary:hover,.small-button:hover{border-color:var(--line)}
+body[data-theme=light]{background:var(--bg)}
+body[data-theme=light] .sidebar{background:#e9edf4}
+body[data-theme=glass] .sidebar{background:#303946}
+body[data-theme=glass] .card,body[data-theme=glass] .date-card{background:#414b5a}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Keep the optional brightness control scoped to the content column, not the full viewport. */
+.main{filter:brightness(var(--ui-brightness))}
