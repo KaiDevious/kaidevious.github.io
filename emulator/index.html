@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10141b">
-  <meta name="description" content="kOS Emulator — Android runtime workspace">
+  <meta name="description" content="kOS Emulator — Android 15 browser workspace">
   <title>kOS Emulator</title>
-  <link rel="stylesheet" href="styles.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <div class="app-shell">
@@ -16,7 +16,7 @@
         <span><b>kOS</b><small>EMULATOR</small></span>
       </a>
       <div class="top-meta">
-        <span class="runtime-state" id="runtime-state"><i></i><span>Runtime not connected</span></span>
+        <span class="runtime-state" id="runtime-state"><i></i><span>Session not connected</span></span>
         <button class="icon-button" id="fullscreen-button" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
       </div>
     </header>
@@ -26,7 +26,7 @@
         <div>
           <p class="eyebrow">KOS ECOSYSTEM / VIRTUAL DEVICE</p>
           <h1>Your Android workspace.</h1>
-          <p class="intro-copy">A kOS-controlled Android device, designed to run in your browser.</p>
+          <p class="intro-copy">A real Android 15 device with kOS PhoneOS, streamed to your browser.</p>
         </div>
         <div class="build-chip"><span>DEVICE</span><b>Pixel · Android 15</b></div>
       </section>
@@ -39,43 +39,45 @@
               <div class="standby" id="standby">
                 <div class="standby-mark">k</div>
                 <p class="standby-title">kOS Emulator</p>
-                <p class="standby-copy" id="standby-copy">The Android runtime has not been connected yet.</p>
-                <span class="standby-status"><i></i><span id="standby-status-text">Waiting for runtime</span></span>
+                <p class="standby-copy" id="standby-copy">Start a free session from the GitHub Actions workflow, then paste its browser URL here.</p>
+                <span class="standby-status"><i></i><span id="standby-status-text">Waiting for session</span></span>
               </div>
-              <iframe id="runtime-frame" title="Android emulator runtime" allow="clipboard-read; clipboard-write; fullscreen" referrerpolicy="no-referrer" hidden></iframe>
+              <iframe id="runtime-frame" title="Android 15 emulator stream" allow="clipboard-read; clipboard-write; fullscreen" referrerpolicy="no-referrer" hidden></iframe>
             </div>
             <div class="device-home-indicator"></div>
           </div>
-          <div class="device-caption"><span>VIRTUAL DEVICE</span><b>kOS PhoneOS · Android 15 target</b></div>
+          <div class="device-caption"><span>VIRTUAL DEVICE</span><b>kOS PhoneOS · Android 15</b></div>
         </div>
 
         <aside class="control-panel">
-          <div class="panel-heading"><div><p class="eyebrow">DEVICE CONTROLS</p><h2>Controls</h2></div><span class="live-dot" id="live-dot"></span></div>
+          <div class="panel-heading"><div><p class="eyebrow">DEVICE CONTROLS</p><h2>Session</h2></div><span class="live-dot" id="live-dot"></span></div>
           <div class="control-grid">
-            <button class="control-key" type="button" data-action="back" disabled><span>‹</span><small>Back</small></button>
-            <button class="control-key" type="button" data-action="home" disabled><span>⌂</span><small>Home</small></button>
-            <button class="control-key" type="button" data-action="recents" disabled><span>▢</span><small>Recents</small></button>
+            <button class="control-key" type="button" disabled><span>‹</span><small>Back</small></button>
+            <button class="control-key" type="button" disabled><span>⌂</span><small>Home</small></button>
+            <button class="control-key" type="button" disabled><span>▢</span><small>Recents</small></button>
           </div>
           <div class="panel-divider"></div>
           <div class="device-info">
-            <div><span>Runtime</span><b id="runtime-name">Not configured</b></div>
-            <div><span>Connection</span><b id="connection-value">Offline</b></div>
-            <div><span>Input</span><b>Touch · Keyboard</b></div>
+            <div><span>Runtime</span><b id="runtime-name">GitHub-hosted Android 15</b></div>
+            <div><span>Connection</span><b id="connection-value">Waiting</b></div>
+            <div><span>Session length</span><b>30 minutes</b></div>
           </div>
-          <button class="launch-button" id="launch-button" type="button" disabled>Runtime not configured</button>
-          <p class="panel-note" id="panel-note">The emulator interface is ready. A hosted Android engine must be connected before Android can boot.</p>
-          <button class="text-button" id="retry-button" type="button">Check runtime connection</button>
+          <label class="session-label" for="session-url">Temporary session URL</label>
+          <input id="session-url" class="session-input" type="url" inputmode="url" autocomplete="url" placeholder="https://….trycloudflare.com/vnc.html?…" spellcheck="false">
+          <button class="launch-button" id="launch-button" type="button">Connect to Android</button>
+          <p class="panel-note" id="panel-note">Start the “kOS Android 15 browser session” workflow in GitHub Actions. Copy the Browser URL from its run summary and paste it above. The viewer will ask for your VNC password.</p>
+          <button class="text-button" id="retry-button" type="button" hidden>Reconnect</button>
         </aside>
       </section>
 
       <section class="notice">
         <span class="notice-icon">i</span>
-        <p><b>Real Android, not a mockup.</b> The screen will display a real Android session once the kOS runtime host is deployed. This page does not simulate Android or claim a device is running when it isn't.</p>
+        <p><b>Free, temporary session.</b> Android and kOS PhoneOS run on a GitHub-hosted runner. Each session is limited to 30 minutes and shuts down automatically. The stream is password-protected; never share your VNC password.</p>
       </section>
     </main>
     <footer><span>kOS EMULATOR <b>·</b> DEVELOPMENT BUILD</span><a href="../Phone/">Back to PhoneOS</a></footer>
   </div>
-  <script src="runtime.config.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="runtime.config.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
