@@ -112,3 +112,11 @@ body *{
   contain:none!important;
 }
 .main,.page-content{filter:none!important;transform:none!important;will-change:auto!important}
+
+/* Small, isolated version roll animation used by the deployment updater. */
+.version-counter{display:inline-grid;position:relative;overflow:hidden;vertical-align:bottom;height:1.2em;min-width:2.5em;line-height:1.2;text-align:left}
+.version-counter>span{grid-area:1/1;white-space:nowrap}
+.version-counter .version-old{animation:phoneos-version-drop .65s ease-in forwards!important}
+.version-counter .version-new{transform:translateY(-125%);animation:phoneos-version-rise .65s ease-out forwards!important}
+@keyframes phoneos-version-drop{to{transform:translateY(125%);opacity:0}}
+@keyframes phoneos-version-rise{to{transform:translateY(0);opacity:1}}
