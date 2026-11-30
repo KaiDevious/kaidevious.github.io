@@ -11,15 +11,15 @@ This is a browser-based companion interface for kOS-Mail. It is separate from th
 
 The app requests Gmail modify and send permissions. Access tokens stay in memory in the current browser tab; they are not written to local storage or sent to kOS Cloud. Disconnect revokes the current token when Google accepts the request.
 
-## Supported in this first web version
+## Supported features
 
 - Google sign-in using Google Identity Services
 - Inbox listing and message reading (plain-text body)
 - Mark a message as read
-- Send a plain-text email
+- Send plain-text email with multiple file attachments of any file type (25 MB combined attachment limit)\n- Receive and download message attachments of any file type
 - Disconnect / revoke the current browser token
 
-HTML email rendering, attachments, multiple providers, offline caching, and persistent account sessions are not implemented yet.
+HTML email rendering, multiple providers, offline caching, and persistent account sessions are not implemented yet. Gmail and Google account limits still apply to message size and attachment availability.
 
 ## GitHub Pages path
 
