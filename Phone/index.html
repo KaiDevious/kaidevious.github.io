@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#11151d">
+  <meta name="description" content="kOS PhoneOS — desktop browser preview">
+  <title>kOS PhoneOS</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="desktop">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-page="Home" aria-label="kOS PhoneOS home"><span class="brand-mark">k</span><span><b>kOS</b><small>PHONEOS</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav id="navigation" aria-label="Main navigation">
+        <button class="nav-item active" data-page="Home"><span class="nav-icon">⌂</span>Home</button>
+        <button class="nav-item" data-page="Apps"><span class="nav-icon">▦</span>Apps</button>
+        <button class="nav-item" data-page="Devices"><span class="nav-icon">◈</span>Devices</button>
+        <button class="nav-item" data-page="Settings"><span class="nav-icon">⚙</span>Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection"><span class="online-dot"></span><span><b>Browser session</b><small>Local preview</small></span></div>
+        <div class="side-version">PHONEOS PREVIEW · 0.1</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><span class="eyebrow">KAI DEvious / ECOSYSTEM</span><h1 id="page-title">Home</h1></div>
+        <div class="top-actions"><span class="status-pill"><i></i> ALL SYSTEMS READY</span><button class="avatar" title="Preview profile">K</button></div>
+      </header>
+      <section id="page-content" class="page-content" aria-live="polite"></section>
+      <footer><span>kOS PhoneOS</span><span>Desktop browser experience <b>•</b> Settings are saved in this browser</span></footer>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
