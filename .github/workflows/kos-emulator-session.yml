@@ -155,8 +155,11 @@ jobs:
           "$ZROK_BIN" share public http://127.0.0.1:6080 --headless --force-local --open >/tmp/zrok-share.log 2>&1 &
           echo $! >/tmp/zrok-share.pid
           for i in $(seq 1 60); do
-            SHARE_URL="$(grep -Eo 'https://[a-zA-Z0-9.-]+\.(share|shares)\.zrok\.io' /tmp/zrok-share.log | head -n 1 || true)"
-            [ -n "$SHARE_URL" ] && break
+            SHARE_HOST="$(grep -Eo '[a-zA-Z0-9.-]+\.shares\.zrok\.io' /tmp/zrok-share.log | head -n 1 || true)"
+            if [ -n "$SHARE_HOST" ]; then
+              SHARE_URL="https://$SHARE_HOST"
+              break
+            fi
             if ! kill -0 "$(cat /tmp/zrok-share.pid)" 2>/dev/null; then
               cat /tmp/zrok-share.log
               echo "::error::zrok public share exited before publishing its HTTPS URL."
