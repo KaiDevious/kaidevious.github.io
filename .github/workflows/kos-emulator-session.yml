@@ -127,32 +127,59 @@ jobs:
           done
           curl -fsS http://127.0.0.1:6080/vnc.html >/dev/null
 
-      - name: Open temporary HTTPS browser tunnel
+      - name: Start zrok HTTPS share
+        env:
+          ZROK_TOKEN: ${{ secrets.ZROK_TOKEN }}
         run: |
-          curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /tmp/cloudflared
-          chmod +x /tmp/cloudflared
-          /tmp/cloudflared tunnel --url http://127.0.0.1:6080 --no-autoupdate >/tmp/cloudflared.log 2>&1 &
-          for i in $(seq 1 45); do
-            TUNNEL_URL="$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cloudflared.log | head -n 1 || true)"
-            [ -n "$TUNNEL_URL" ] && break
+          if [ -z "$ZROK_TOKEN" ]; then
+            echo "::error::Add ZROK_TOKEN as a repository Actions secret."
+            exit 1
+          fi
+          RELEASE_JSON="$(curl -fsSL https://api.github.com/repos/openziti/zrok/releases/latest)"
+          ZROK_ARCHIVE_URL="$(printf '%s' "$RELEASE_JSON" | jq -r '.assets[] | select(.name | test("linux.*amd64.*tar.gz$"; "i")) | .browser_download_url' | head -n 1)"
+          if [ -z "$ZROK_ARCHIVE_URL" ] || [ "$ZROK_ARCHIVE_URL" = "null" ]; then
+            echo "::error::Could not find the latest official zrok2 Linux amd64 release archive."
+            exit 1
+          fi
+          curl -fsSL "$ZROK_ARCHIVE_URL" -o /tmp/zrok2.tar.gz
+          mkdir -p /tmp/zrok2-bin
+          tar -xzf /tmp/zrok2.tar.gz -C /tmp/zrok2-bin
+          ZROK_BIN="$(find /tmp/zrok2-bin -type f -name zrok2 -perm -u+x | head -n 1)"
+          if [ -z "$ZROK_BIN" ]; then
+            echo "::error::The official zrok2 archive did not contain an executable named zrok2."
+            find /tmp/zrok2-bin -maxdepth 3 -type f -print
+            exit 1
+          fi
+          chmod +x "$ZROK_BIN"
+          "$ZROK_BIN" enable "$ZROK_TOKEN" --headless
+          "$ZROK_BIN" share public http://127.0.0.1:6080 --headless --force-local >/tmp/zrok-share.log 2>&1 &
+          echo $! >/tmp/zrok-share.pid
+          for i in $(seq 1 60); do
+            SHARE_URL="$(grep -Eo 'https://[a-zA-Z0-9.-]+\.share\.zrok\.io' /tmp/zrok-share.log | head -n 1 || true)"
+            [ -n "$SHARE_URL" ] && break
+            if ! kill -0 "$(cat /tmp/zrok-share.pid)" 2>/dev/null; then
+              cat /tmp/zrok-share.log
+              echo "::error::zrok public share exited before publishing its HTTPS URL."
+              exit 1
+            fi
             sleep 2
           done
-          if [ -z "$TUNNEL_URL" ]; then
-            cat /tmp/cloudflared.log
-            echo "::error::Could not create the temporary browser tunnel."
+          if [ -z "$SHARE_URL" ]; then
+            cat /tmp/zrok-share.log
+            echo "::error::Timed out waiting for zrok to publish its HTTPS URL."
             exit 1
           fi
           {
             echo "## kOS Android 15 session is ready"
             echo
-            echo "**Browser URL:** $TUNNEL_URL/vnc.html?autoconnect=true&resize=scale"
+            echo "**Browser URL:** $SHARE_URL/vnc.html?autoconnect=true&resize=scale"
             echo
-            echo "Open the URL in the kOS Emulator page's connection field. noVNC will ask for the VNC password stored in the repository Actions secret named KOS_EMULATOR_VNC_PASSWORD. The password is never printed in logs or this summary."
+            echo "Open the URL in the kOS Emulator page's connection field. noVNC will ask for the VNC password stored in the repository Actions secret named KOS_EMULATOR_VNC_PASSWORD. Free zrok accounts may show a one-time interstitial page before the emulator."
             echo
             echo "This session expires automatically after 30 minutes. Only one session runs at a time."
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "Temporary tunnel is ready."
-          echo "Browser URL: $TUNNEL_URL/vnc.html?autoconnect=true&resize=scale"
+          echo "zrok HTTPS share is ready."
+          echo "Browser URL: $SHARE_URL/vnc.html?autoconnect=true&resize=scale"
 
       - name: Keep Android session alive for 30 minutes
         run: |
