@@ -152,10 +152,10 @@ jobs:
           fi
           chmod +x "$ZROK_BIN"
           "$ZROK_BIN" enable "$ZROK_TOKEN" --headless
-          "$ZROK_BIN" share public http://127.0.0.1:6080 --headless --force-local >/tmp/zrok-share.log 2>&1 &
+          "$ZROK_BIN" share public http://127.0.0.1:6080 --headless --force-local --open >/tmp/zrok-share.log 2>&1 &
           echo $! >/tmp/zrok-share.pid
           for i in $(seq 1 60); do
-            SHARE_URL="$(grep -Eo 'https://[a-zA-Z0-9.-]+\.share\.zrok\.io' /tmp/zrok-share.log | head -n 1 || true)"
+            SHARE_URL="$(grep -Eo 'https://[a-zA-Z0-9.-]+\.(share|shares)\.zrok\.io' /tmp/zrok-share.log | head -n 1 || true)"
             [ -n "$SHARE_URL" ] && break
             if ! kill -0 "$(cat /tmp/zrok-share.pid)" 2>/dev/null; then
               cat /tmp/zrok-share.log
