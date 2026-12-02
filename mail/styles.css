@@ -245,7 +245,6 @@ input:focus,textarea:focus{border-color:#1a73e8;box-shadow:0 0 0 1px #1a73e8}
 @media(max-width:480px){.playlist-add-row{flex-direction:column;align-items:stretch}.playlist-add-row button{width:100%}}
 
 /* kOS site-wide visual system */
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Sora:wght@700;800&display=swap');
 :root{--bg:#040507;--panel:#090C11;--panel2:#0D1118;--line:#161C26;--text:#CDD6E1;--muted:#76839A;--accent:#86C8FF;--accent2:#2C62CF;font-family:'Geist',system-ui,sans-serif}
 body{background:radial-gradient(ellipse at 50% -12%,rgba(44,98,207,.16),transparent 52%),var(--bg);color:var(--text)}
 .sidebar{background:rgba(9,12,17,.94);border-color:var(--line)}.brand-mark{background:linear-gradient(170deg,#7FBDF2,#2C62CF 65%,#16306e);color:#fff;border-radius:9px}
