@@ -14,3 +14,6 @@ body{background:radial-gradient(ellipse at 50% -12%,rgba(44,98,207,.16),transpar
 .primary-button{background:linear-gradient(165deg,var(--blue),var(--navy));color:#fff}.text-button{color:var(--lb)}
 .notice{border-color:var(--line);background:var(--surface2);color:var(--muted)}
 .bottom-strip{border-color:var(--line)}footer{color:var(--faint)}
+
+/* shared kOS token aliases */
+:root{--surface:#090C11;--surface2:#0D1118;--lb:#86C8FF;--blue:#2C62CF;--navy:#16306e}
