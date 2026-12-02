@@ -259,3 +259,6 @@ input:focus,textarea:focus{border-color:var(--blue)}.message-row{border-color:va
 .toast{background:var(--panel2);border-color:var(--line);color:var(--text)}
 .attachment-download,.selected-file,.remote-image-controls{background:var(--panel2);border-color:var(--line)}
 .attachment-download:hover,.mail-action:hover{border-color:var(--blue)}
+
+/* shared kOS token aliases */
+:root{--surface:#090C11;--surface2:#0D1118;--lb:#86C8FF;--blue:#2C62CF;--navy:#16306e}
