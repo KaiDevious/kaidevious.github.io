@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="kOS Cloud — your kOS Account and optional cloud services.">
+  <title>kOS Cloud</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="kOS Cloud home"><span class="brand-mark">k</span><span>kOS<span class="brand-light"> Cloud</span></span></a>
+    <a class="back-link" href="../">kOS home <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> THE kOS ACCOUNT</p>
+        <h1>One account.<br><span>Every kOS device.</span></h1>
+        <p class="intro">Your kOS identity for optional cloud sync, backups, and connected services. Your devices can still work together locally without an account.</p>
+        <div class="feature-list">
+          <div><span class="feature-icon">⌁</span><span><strong>One kOS identity</strong><small>Separate from Google and Gmail sign-in</small></span></div>
+          <div><span class="feature-icon">↻</span><span><strong>Your cloud, when you want it</strong><small>Optional sync and backup controls</small></span></div>
+          <div><span class="feature-icon">⌖</span><span><strong>Device-level control</strong><small>Review and revoke connected sessions</small></span></div>
+        </div>
+        <p class="local-note"><span>◆</span> Local device-to-device sync does not require kOS Cloud.</p>
+      </div>
+      <section class="auth-card" aria-labelledby="auth-title">
+        <div class="card-heading">
+          <p class="eyebrow">WELCOME TO kOS</p>
+          <h2 id="auth-title">Your account starts here.</h2>
+          <p class="muted">Create a kOS Account or sign in to continue.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Account action">
+          <button class="tab active" id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="login-panel">Sign in</button>
+          <button class="tab" id="register-tab" type="button" role="tab" aria-selected="false" aria-controls="register-panel">Create account</button>
+        </div>
+        <form id="login-panel" class="auth-form" role="tabpanel" aria-labelledby="login-tab">
+          <label for="login-email">Email address</label>
+          <input id="login-email" type="email" autocomplete="username" placeholder="you@example.com" required>
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="Your password" required>
+          <button class="primary-button" type="submit">Sign in <span>→</span></button>
+          <button class="text-button" id="forgot-button" type="button">Forgot password?</button>
+        </form>
+        <form id="register-panel" class="auth-form hidden" role="tabpanel" aria-labelledby="register-tab">
+          <label for="register-email">Email address</label>
+          <input id="register-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <label for="register-password">Create password</label>
+          <input id="register-password" type="password" autocomplete="new-password" minlength="12" placeholder="At least 12 characters" required>
+          <p class="field-hint">Use a long, unique passphrase. Email verification will be required.</p>
+          <button class="primary-button" type="submit">Create kOS Account <span>→</span></button>
+        </form>
+        <div id="notice" class="notice" role="status" aria-live="polite">Account sign-in and registration are not connected yet.</div>
+        <p class="card-foot">Gmail access is connected separately. A Google account is not your kOS Account.</p>
+      </section>
+    </section>
+    <section class="bottom-strip">
+      <div><span class="strip-icon">◈</span><span><strong>Private by design</strong><small>Account and mailbox permissions stay separate.</small></span></div>
+      <div><span class="strip-icon">◇</span><span><strong>Optional by default</strong><small>Cloud features are opt-in.</small></span></div>
+      <div><span class="strip-icon">↗</span><span><strong>kOS Everywhere</strong><small>Built for the kOS ecosystem.</small></span></div>
+    </section>
+  </main>
+  <footer><span>kOS Cloud</span><span>Pre-release · Account service not yet available</span></footer>
+</body>
+</html>
