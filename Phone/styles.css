@@ -129,3 +129,13 @@ body *{
 
 /* Embedded Android 15 cloud device */
 .emulator-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.emulator-frame-wrap{width:100%;height:min(78vh,900px);min-height:560px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#080b10;display:flex;align-items:center;justify-content:center}.emulator-frame{width:100%;height:100%;border:0;background:#080b10}.emulator-footnote{margin-top:10px}.emulator-setup{display:flex;align-items:center;gap:22px;max-width:850px;min-height:220px}.emulator-setup h3{font-size:20px;margin:8px 0}.emulator-setup p{margin:7px 0}.emulator-mark{width:82px;height:82px;flex:0 0 82px;display:grid;place-items:center;border-radius:20px;background:#202d42;color:#9fc0ff;font-size:34px;font-weight:800;border:1px solid #6495f455}@media(max-width:900px){.emulator-frame-wrap{height:72vh;min-height:480px}.emulator-setup{align-items:flex-start;flex-direction:column}}
+
+/* kOS site-wide visual system */
+:root{font-family:'Geist',system-ui,sans-serif;color:#CDD6E1;background:#040507;--bg:#040507;--panel:#090C11;--panel2:#0D1118;--line:#161C26;--text:#CDD6E1;--muted:#76839A;--accent:#86C8FF;--accent2:#2C62CF;--shadow:0 22px 65px rgba(0,0,0,.28)}
+body{background:radial-gradient(ellipse at 50% -12%,rgba(44,98,207,.16),transparent 52%),var(--bg);color:var(--text)}
+.sidebar{background:rgba(9,12,17,.94);border-color:var(--line)}.brand-mark{background:linear-gradient(170deg,#7FBDF2,#2C62CF 65%,#16306e);box-shadow:none}
+.eyebrow,.side-label{color:var(--lb)}.nav-item.active{background:linear-gradient(100deg,rgba(44,98,207,.2),rgba(44,98,207,.06));border-color:rgba(134,200,255,.18);color:#fff}
+.connection,.card,.date-card,.settings-panel,.settings-menu,.app-tile{background:var(--panel);border-color:var(--line);box-shadow:none}
+.hero-card{background:linear-gradient(115deg,rgba(22,48,110,.4),rgba(9,12,17,.96)),var(--panel)}
+.primary{background:linear-gradient(165deg,var(--blue),var(--navy));color:#fff}.secondary,.small-button{background:var(--panel2);border-color:var(--line)}
+.stat-icon,.app-icon{background:rgba(44,98,207,.14);color:var(--lb)}

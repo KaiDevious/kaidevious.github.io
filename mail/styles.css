@@ -243,3 +243,21 @@ input:focus,textarea:focus{border-color:#1a73e8;box-shadow:0 0 0 1px #1a73e8}
 .playlist-item-actions button{min-width:30px;height:30px;padding:3px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);cursor:pointer}
 .playlist-item-actions button:disabled{opacity:.35;cursor:default}
 @media(max-width:480px){.playlist-add-row{flex-direction:column;align-items:stretch}.playlist-add-row button{width:100%}}
+
+/* kOS site-wide visual system */
+:root{--bg:#040507;--panel:#090C11;--panel2:#0D1118;--line:#161C26;--text:#CDD6E1;--muted:#76839A;--accent:#86C8FF;--accent2:#2C62CF;font-family:'Geist',system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 50% -12%,rgba(44,98,207,.16),transparent 52%),var(--bg);color:var(--text)}
+.sidebar{background:rgba(9,12,17,.94);border-color:var(--line)}.brand-mark{background:linear-gradient(170deg,#7FBDF2,#2C62CF 65%,#16306e);color:#fff;border-radius:9px}
+.brand-light{color:var(--muted)}.compose-button,.primary-button,.account-button{background:linear-gradient(165deg,var(--blue),var(--navy));color:#fff}
+.nav-item.active,.message-row:hover,.message-row.selected{background:var(--panel2);color:var(--text)}
+.topbar{border-color:var(--line)}.eyebrow{color:var(--lb)}
+.icon-button,.theme-button,.secondary-button,.mail-action{background:var(--panel);border-color:var(--line);color:var(--text)}
+.welcome,.auth-card,dialog{background:var(--surface);border-color:var(--line);color:var(--text)}
+input,textarea{background:var(--bg);border-color:var(--line);color:var(--text)}
+input:focus,textarea:focus{border-color:var(--blue)}.message-row{border-color:var(--line)}
+.toast{background:var(--panel2);border-color:var(--line);color:var(--text)}
+.attachment-download,.selected-file,.remote-image-controls{background:var(--panel2);border-color:var(--line)}
+.attachment-download:hover,.mail-action:hover{border-color:var(--blue)}
+
+/* shared kOS token aliases */
+:root{--surface:#090C11;--surface2:#0D1118;--lb:#86C8FF;--blue:#2C62CF;--navy:#16306e}
