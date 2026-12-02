@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1019">
+  <meta name="description" content="The kOS Everywhere Project — one connected ecosystem across devices.">
+  <title>kOS Everywhere Project</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1019;--panel:#121b29;--line:#26364b;--muted:#a8b6c9;--text:#f2f6fc;--accent:#7cb8ff}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#1c3656 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1100px,calc(100% - 36px));margin:auto}
+    header{padding:76px 0 42px}.eyebrow{color:var(--accent);font-size:.78rem;font-weight:750;letter-spacing:.18em;text-transform:uppercase}
+    h1{font-size:clamp(2.6rem,7vw,5.2rem);line-height:1.02;letter-spacing:-.055em;margin:14px 0 18px}
+    .intro{max-width:650px;color:var(--muted);font-size:1.12rem;margin:0}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:30px 0 16px}
+    h2{font-size:1.35rem;margin:0;letter-spacing:-.02em}.hint{color:var(--muted);font-size:.88rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+    .tile{display:block;padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(25,39,58,.94),rgba(15,23,35,.94));transition:transform .18s,border-color .18s}
+    .tile:hover{transform:translateY(-3px);border-color:#6a9bd0}.tile h3{margin:0 0 6px;font-size:1.08rem}.tile p{margin:0;color:var(--muted);font-size:.92rem}
+    .arrow{display:inline-block;color:var(--accent);margin-top:15px;font-size:.85rem;font-weight:700}
+    .featured{border-color:#42658d;background:linear-gradient(135deg,rgba(33,66,101,.72),rgba(16,27,42,.96))}
+    footer{padding:42px 0 55px;color:var(--muted);font-size:.85rem}
+    @media(max-width:560px){header{padding-top:54px}.section-head{display:block}.hint{display:block;margin-top:4px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">KaiDevious · Connected systems</div>
+      <h1>kOS Everywhere<br>Project</h1>
+      <p class="intro">One connected kOS ecosystem across devices. Explore the operating-system projects, shared services, and live web experiences.</p>
+    </header>
+
+    <section aria-labelledby="live-heading">
+      <div class="section-head"><h2 id="live-heading">Live experiences</h2><span class="hint">Open the web projects</span></div>
+      <div class="grid">
+        <a class="tile featured" href="/kOS/"><h3>kOS</h3><p>The main kOS website and project introduction.</p><span class="arrow">Visit kOS ↗</span></a>
+        <a class="tile" href="/Cloud/"><h3>kOS Cloud</h3><p>Cloud and kOS Account portal preview.</p><span class="arrow">Visit Cloud ↗</span></a>
+        <a class="tile" href="/mail/"><h3>kOS Mail</h3><p>The kOS Mail web experience.</p><span class="arrow">Visit Mail ↗</span></a>
+      </div>
+    </section>
+
+    <section aria-labelledby="projects-heading">
+      <div class="section-head"><h2 id="projects-heading">Project repositories</h2><span class="hint">Current kOS projects on GitHub</span></div>
+      <div class="grid">
+        <a class="tile" href="https://github.com/KaiDevious/kOS"><h3>kOS</h3><p>Main operating-system project.</p><span class="arrow">GitHub repository ↗</span></a>
+        <a class="tile" href="https://github.com/KaiDevious/kOS-Core"><h3>kOS Core</h3><p>Shared core components.</p><span class="arrow">GitHub repository ↗</span></a>
+        <a class="tile" href="https://github.com/KaiDevious/kOS-PhoneOS"><h3>kOS PhoneOS</h3><p>The phone operating-system project.</p><span class="arrow">GitHub repository ↗</span></a>
+        <a class="tile" href="https://github.com/KaiDevious/kOS-WatchOS"><h3>kOS WatchOS</h3><p>The watch companion operating-system project.</p><span class="arrow">GitHub repository ↗</span></a>
+        <a class="tile" href="https://github.com/KaiDevious/kOS-ConsoleOS"><h3>kOS ConsoleOS</h3><p>The console-focused kOS project.</p><span class="arrow">GitHub repository ↗</span></a>
+        <a class="tile" href="https://github.com/KaiDevious/kOS-Cloud"><h3>kOS Cloud</h3><p>Cloud services and account foundations.</p><span class="arrow">GitHub repository ↗</span></a>
+        <a class="tile" href="https://github.com/KaiDevious/kOS-Connect"><h3>kOS Connect</h3><p>Connectivity across the kOS ecosystem.</p><span class="arrow">GitHub repository ↗</span></a>
+        <a class="tile" href="https://github.com/KaiDevious/kOS-Mail"><h3>kOS Mail</h3><p>The standalone mail project.</p><span class="arrow">GitHub repository ↗</span></a>
+        <a class="tile" href="https://github.com/KaiDevious/kOS-Design"><h3>kOS Design</h3><p>Design resources and concepts.</p><span class="arrow">GitHub repository ↗</span></a>
+      </div>
+    </section>
+    <footer>kOS Everywhere Project · Built as the central hub for the kOS ecosystem.</footer>
+  </main>
+</body>
+</html>
