@@ -1,0 +1,55 @@
+/* Canonical kOS design system — shared by every kOS web experience.
+   Visual tokens are aligned with KaiDevious/kOS/docs/index.html.
+   App-specific layout and behavior remain in each site's own files. */
+:root{color-scheme:dark;--bg:#040507;--surface:#090C11;--surface2:#0D1118;--border:#161C26;--fg:#CDD6E1;--muted:#76839A;--faint:#4E5968;--lb:#86C8FF;--blue:#2C62CF;--navy:#16306e;--mark-a:#7FBDF2;--headbg:rgba(4,5,7,.88);--glow:rgba(44,98,207,.16);--display:'Geist',system-ui,sans-serif;--mark:'Sora','Geist',system-ui,sans-serif;--panel:var(--surface);--panel2:var(--surface2);--line:var(--border);--text:var(--fg);--accent:var(--lb);--accent2:var(--blue);--kos-bg:var(--bg);--kos-surface:var(--surface);--kos-surface2:var(--surface2);--kos-border:var(--border);--kos-fg:var(--fg);--kos-muted:var(--muted);--kos-accent:var(--lb);--kos-blue:var(--blue);--kos-glow:var(--glow);font-family:var(--display)}
+:root[data-theme="light"],body[data-theme="light"]{--bg:#313338;--surface:#2B2D31;--surface2:#383A40;--border:#41434A;--fg:#DBDEE1;--muted:#B5BAC1;--faint:#8E949C;--lb:#8AB8FF;--blue:#4C7DE6;--navy:#24448f;--mark-a:#9CCBFF;--headbg:rgba(49,51,56,.9);--glow:rgba(76,125,230,.18);color-scheme:dark}
+:root[data-theme="warm"],body[data-theme="lamplight"]{--bg:#15100A;--surface:#1C150D;--surface2:#241B10;--border:#38291A;--fg:#F2E7D4;--muted:#BBA886;--faint:#80705A;--lb:#F3C988;--blue:#D99A4E;--navy:#8A551B;--mark-a:#FFDCA3;--headbg:rgba(21,16,10,.88);--glow:rgba(217,154,78,.2);color-scheme:dark}
+:root[data-theme="glass"],body[data-theme="glass"]{--bg:#16181C;--surface:rgba(255,255,255,.08);--surface2:rgba(255,255,255,.14);--border:rgba(255,255,255,.2);--fg:#EEF0F3;--muted:#BFC4CC;--faint:#878C96;--lb:#D8DCE3;--blue:#9AA1AD;--navy:#5a606b;--mark-a:#F2F4F7;--headbg:rgba(255,255,255,.08);--glow:rgba(200,206,216,.22);color-scheme:dark}
+:root[data-theme],body[data-theme]{--panel:var(--surface);--panel2:var(--surface2);--line:var(--border);--text:var(--fg);--accent:var(--lb);--accent2:var(--blue);--kos-bg:var(--bg);--kos-surface:var(--surface);--kos-surface2:var(--surface2);--kos-border:var(--border);--kos-fg:var(--fg);--kos-muted:var(--muted);--kos-accent:var(--lb);--kos-blue:var(--blue);--kos-glow:var(--glow)}
+*{box-sizing:border-box}html{background:var(--bg);color-scheme:dark}
+body{background:radial-gradient(ellipse at 50% -12%,var(--glow),transparent 52%),var(--bg)!important;color:var(--fg)!important;font-family:var(--display)!important;-webkit-font-smoothing:antialiased}
+a{color:var(--lb)}h1,h2,h3{color:var(--fg)}h1,.hero h1{font-family:var(--mark)}p{color:inherit}
+::selection{background:color-mix(in srgb,var(--blue) 45%,transparent);color:var(--fg)}
+.topbar,.topbar h1,.nav,.nav .brand,.brand{color:var(--fg)}.topbar,header.topbar{border-color:var(--border)}
+.brand{font-family:var(--display);font-weight:750}.brand-light,.back-link,.sidebar-bottom,.side-label,.eyebrow,.hint{color:var(--muted)}
+.brand-mark{background:linear-gradient(170deg,var(--mark-a),var(--blue) 65%,var(--navy))!important;color:#fff!important;border:1px solid var(--border);border-radius:9px!important;box-shadow:none!important}
+.eyebrow,.side-label{color:var(--lb)!important}
+.tile,.card,.welcome,.auth-card,.mail-layout,.message-list,.message-view,.connection,.date-card,.status-pill,.settings-panel,.settings-menu,.app-tile,.list-item,.toggle-row,.gallery-item,.attachment-preview,.notice,.settings-section,dialog,.step,.note,.shot,.req{background:var(--surface)!important;border:1px solid var(--border)!important;border-radius:14px!important;color:var(--fg)!important;box-shadow:none!important}
+.tile:hover,.app-tile:hover{border-color:var(--blue)!important;background:var(--surface2)!important}
+.tile h3,.card h3,.welcome h2,.auth-card h2,.message-content h2,.empty-message h2{color:var(--fg)!important}
+.tile p,.card p,.welcome>p:not(.eyebrow),.muted,.muted-note,.fine-print,.message-meta,.message-row p,.message-row small,.field-hint,.card-foot{color:var(--muted)!important}
+.featured,.hero-card{background:linear-gradient(145deg,color-mix(in srgb,var(--navy) 40%,var(--surface)),var(--surface))!important;border-color:color-mix(in srgb,var(--blue) 45%,var(--border))!important}
+.feature-icon,.strip-icon,.stat-icon,.app-icon,.welcome-icon{background:var(--surface2)!important;border:1px solid var(--border)!important;color:var(--lb)!important;border-radius:10px!important}
+button,.btn{font-family:var(--display)}
+.primary,.primary-button,.compose-button,.account-button,.btn-primary{background:linear-gradient(165deg,var(--blue),var(--navy))!important;border:1px solid var(--border)!important;color:#fff!important;border-radius:10px!important;box-shadow:none!important}
+.secondary,.small-button,.secondary-button,.mail-action,.btn-ghost,.icon-button,.theme-button,.theme-select,.search-form button,.tab,.settings-tab{background:var(--surface2)!important;border:1px solid var(--border)!important;color:var(--fg)!important;border-radius:10px!important}
+button:hover,.btn:hover{border-color:var(--blue)}.primary:hover,.primary-button:hover,.compose-button:hover,.account-button:hover,.btn-primary:hover{filter:brightness(1.12)}
+.nav-item{color:var(--muted)!important;border-radius:10px!important}
+.nav-item.active,.settings-tab.active{background:linear-gradient(100deg,color-mix(in srgb,var(--blue) 22%,var(--surface)),var(--surface2))!important;border:1px solid color-mix(in srgb,var(--lb) 24%,var(--border))!important;color:var(--fg)!important}
+.nav-item:hover,.settings-tab:hover,.mail-action:hover,.secondary:hover,.small-button:hover{background:var(--surface2)!important;color:var(--fg)!important}
+input,textarea,select{background:var(--bg)!important;border:1px solid var(--border)!important;color:var(--fg)!important;border-radius:10px!important;font-family:var(--display)}
+input::placeholder,textarea::placeholder{color:var(--muted)!important}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent)!important}
+input[type=checkbox],input[type=range]{accent-color:var(--blue)}
+.app-shell,.main-panel{background:transparent!important;color:var(--fg)!important}.sidebar{background:var(--surface)!important;border-color:var(--border)!important;color:var(--fg)!important}
+.mail-layout,.message-column,.message-list,.message-view,.search-form{background:var(--surface)!important;border-color:var(--border)!important}
+.message-row{background:transparent!important;border-color:var(--border)!important;color:var(--fg)!important}
+.message-row strong,.message-row small{color:var(--fg)!important}.message-row:hover,.message-row.selected{background:var(--surface2)!important;color:var(--fg)!important}
+.message-content h2,.empty-message h2{color:var(--fg)!important}.attachments-section{border-color:var(--border)!important}
+.attachment-download,.attachment-preview,.selected-file,.xml-body,.remote-image-controls{background:var(--surface2)!important;border-color:var(--border)!important;color:var(--fg)!important}
+.remote-image-notice,.attachment-download small,.file-help,.privacy-note{color:var(--muted)!important}
+.toast{background:var(--surface2)!important;border:1px solid var(--border)!important;color:var(--fg)!important}dialog::backdrop{background:rgba(0,0,0,.68)}
+.desktop,.main,.page-content{color:var(--fg)}.sidebar{border-color:var(--border)!important}
+.connection,.card,.date-card,.status-pill,.settings-menu,.settings-panel,.app-tile,.list-item,.toggle-row{background:var(--surface)!important;border-color:var(--border)!important}
+.hero-card{background:linear-gradient(115deg,color-mix(in srgb,var(--navy) 42%,var(--surface)),var(--surface))!important}
+.tag{color:var(--lb)!important;background:var(--surface2)!important;border-color:var(--border)!important}
+.calc-key,.theme-choice{background:var(--surface2)!important;border-color:var(--border)!important;color:var(--fg)!important}
+.calc-key[data-calc="="]{background:var(--blue)!important;color:#fff!important}
+footer{color:var(--faint)!important;border-color:var(--border)!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Keep the kOS atmospheric page background in PhoneOS theme modes too. */
+body[data-theme="light"],body[data-theme="lamplight"],body[data-theme="glass"]{
+  background:radial-gradient(ellipse at 50% -12%,var(--glow),transparent 52%),var(--bg)!important;
+  color:var(--fg)!important;
+}
