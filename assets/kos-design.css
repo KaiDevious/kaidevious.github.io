@@ -47,3 +47,9 @@ input[type=checkbox],input[type=range]{accent-color:var(--blue)}
 .calc-key[data-calc="="]{background:var(--blue)!important;color:#fff!important}
 footer{color:var(--faint)!important;border-color:var(--border)!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Keep the kOS atmospheric page background in PhoneOS theme modes too. */
+body[data-theme="light"],body[data-theme="lamplight"],body[data-theme="glass"]{
+  background:radial-gradient(ellipse at 50% -12%,var(--glow),transparent 52%),var(--bg)!important;
+  color:var(--fg)!important;
+}
