@@ -25,6 +25,15 @@ footer{padding:42px 0 55px;color:var(--muted);font-size:.85rem}
 @media(max-width:560px){header{padding-top:54px}.section-head{display:block}.hint{display:block;margin-top:4px}}
   </style>
 <link rel="stylesheet" href="/assets/kos-design.css">
+<style>
+.nova-tile.tile{background:linear-gradient(145deg,rgba(76,36,130,.34),rgba(18,12,31,.96))!important;border-color:rgba(157,111,230,.42)!important}
+.nova-tile h3{color:#eee7ff!important}
+.nova-label{color:#c4a6ff;font-size:.7rem;font-weight:800;letter-spacing:.16em;margin-bottom:8px}
+.nova-links{display:flex;flex-wrap:wrap;gap:18px;margin-top:15px}
+.nova-links a{color:#c4a6ff;font-size:.85rem;font-weight:750}
+.nova-links a:hover{color:#e2d4ff;text-decoration:underline}
+.nova-tile:hover{border-color:#a77bea!important;background:linear-gradient(145deg,rgba(89,48,148,.45),rgba(18,12,31,.98))!important}
+</style>
 </head>
 <body>
   <main class="wrap">
@@ -55,6 +64,20 @@ footer{padding:42px 0 55px;color:var(--muted);font-size:.85rem}
         <a class="tile" href="https://github.com/KaiDevious/kOS-Connect"><h3>kOS Connect</h3><p>Connectivity across the kOS ecosystem.</p><span class="arrow">GitHub repository ↗</span></a>
         <a class="tile" href="https://github.com/KaiDevious/kOS-Mail"><h3>kOS Mail</h3><p>The standalone mail project.</p><span class="arrow">GitHub repository ↗</span></a>
         <a class="tile" href="https://github.com/KaiDevious/kOS-Design"><h3>kOS Design</h3><p>Design resources and concepts.</p><span class="arrow">GitHub repository ↗</span></a>
+      </div>
+    </section>
+    <section aria-labelledby="sideprojects-heading">
+      <div class="section-head"><h2 id="sideprojects-heading">Side projects</h2><span class="hint">Independent experiments outside the kOS ecosystem</span></div>
+      <div class="grid">
+        <article class="tile nova-tile">
+          <div class="nova-label">SIDE PROJECT</div>
+          <h3>NOVA OS</h3>
+          <p>A quieter way to explore. An independent browser-style experience with a dark purple, violet, and lavender identity — separate from kOS.</p>
+          <div class="nova-links">
+            <a href="https://nova-os.kssteele89.workers.dev" target="_blank" rel="noopener noreferrer">Open NOVA ↗</a>
+            <a href="https://github.com/KaiDevious/NOVA-OS" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </article>
       </div>
     </section>
     <footer>kOS Everywhere Project · Built as the central hub for the kOS ecosystem.</footer>
