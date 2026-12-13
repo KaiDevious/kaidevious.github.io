@@ -1,0 +1,14 @@
+Origin: kOS
+Label: kOS
+Suite: stable
+Codename: kos
+Architectures: all
+Components: main
+Description: kOS desktop suite apt repository
+Date: Sun, 18 Oct 2026 00:17:15 GMT
+MD5Sum:
+ 7672531ac650a9e5d8cae4e182a8e465              777 Packages
+ 87ea4d7adc806fabeb6d68ec386ae351              554 Packages.gz
+SHA256:
+ 134698f68d8b20f5cb43768914fc8aa421a022d73b3153b274e6cc03e899437c              777 Packages
+ c81207004d9a37ec7471797606088e9c4a72d23d467a7caa6ad986b5741cdc84              554 Packages.gz
