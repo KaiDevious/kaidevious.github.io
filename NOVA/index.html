@@ -386,7 +386,7 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
   window.addEventListener('error',finish,{once:true});
   window.addEventListener('unhandledrejection',finish,{once:true});
   document.addEventListener('keydown',finish,{once:true});
-  document.addEventListener('pointerdown',function(e){if(!e.target.closest('#bootSkip'))finish()},{once:true});
+  document.addEventListener('pointerdown',function(e){if(!e.target.closest('#bootSkip,#bootSound,#soundToggle'))finish()},{once:true});
   try{if(sessionStorage.getItem('nova-site-visited')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else{sessionStorage.setItem('nova-site-visited','1');next()}}catch(e){next()}
 })();
 </script>
