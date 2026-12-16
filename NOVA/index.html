@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08060d">
+<meta name="theme-color" content="#08060d">\n<meta name="nova-site-build" content="202c3493ed11eeda0d4b6d43635af28e36c29dc4">
 <title>NOVA — A space of your own</title>
 <meta name="description" content="Meet NOVA: a browser-based desktop with games, apps, and a workspace made to feel like yours. Explore NOVA and launch the experience.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308060d'/%3E%3Cpath d='M32 7 38 25 57 32 38 39 32 57 25 39 7 32 25 25Z' fill='%23b58aff'/%3E%3C/svg%3E">
@@ -143,9 +143,32 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
 @media(max-width:760px){.theme-lab{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 
-</style>
+
+/* Website updater + navigation polish */
+.site-progress{position:fixed;inset:0 auto auto 0;z-index:60;height:3px;width:0;background:linear-gradient(90deg,#7541c5,#cbb0ff);box-shadow:0 0 14px rgba(174,127,255,.55);transition:width .08s linear}
+.update-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid rgba(193,160,255,.24);border-radius:10px;background:rgba(151,93,255,.08);color:#d8c2ff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .18s,border-color .18s,transform .18s}
+.update-btn:hover{transform:translateY(-1px);background:rgba(151,93,255,.16);border-color:rgba(193,160,255,.52)}
+.update-btn:disabled{opacity:.65;cursor:wait;transform:none}
+.update-btn .update-dot{width:7px;height:7px;border-radius:50%;background:#a879ff;box-shadow:0 0 10px currentColor}
+.update-btn.ready{color:#b8f3d1;border-color:rgba(91,207,145,.45);background:rgba(45,155,94,.12)}
+.update-btn.ready .update-dot{background:#64dc9c}
+.update-btn.error .update-dot{background:#ff9b9b}
+.site-status{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 auto 30px;padding:11px 15px;border:1px solid rgba(172,132,232,.15);border-radius:12px;background:rgba(17,12,26,.62);color:var(--muted);font:10px var(--mono);letter-spacing:.05em}
+.site-status b{color:#b7f0ce;font-weight:600}
+.site-status i{width:6px;height:6px;border-radius:50%;background:#69d69b;box-shadow:0 0 9px #69d69b}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:20px}
+.quick-card{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(140deg,rgba(27,19,41,.95),rgba(13,10,19,.95));transition:transform .18s,border-color .18s}
+.quick-card:hover{transform:translateY(-2px);border-color:#634987}
+.quick-symbol{flex:none;width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:rgba(151,93,255,.13);color:var(--lav);font-size:18px}
+.quick-card strong{display:block;font-size:13px}
+.quick-card small{display:block;margin-top:2px;color:var(--muted);font-size:11px}
+.top-button{position:fixed;right:20px;bottom:20px;z-index:30;width:42px;height:42px;border:1px solid rgba(193,160,255,.28);border-radius:13px;background:rgba(20,14,30,.9);color:var(--lav);font-size:18px;box-shadow:0 8px 30px #0007;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.top-button.visible{opacity:1;pointer-events:auto;transform:translateY(0)}
+@media(max-width:760px){.nav{gap:10px}.navlinks{gap:8px}.update-btn{padding:8px 9px;font-size:10px}.nav-cta{padding:8px 10px;font-size:11px}.quick-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.navlinks{gap:6px}.update-btn{font-size:0;gap:6px}.update-btn .update-dot{width:8px;height:8px}.nav-cta{font-size:10px}.site-status{font-size:9px}}
+\n</style>
 </head>
-<body data-theme="violet">
+<body data-theme="violet">\n<div class="site-progress" id="siteProgress" aria-hidden="true"></div>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <div class="nova-notifs" id="novaNotifs" aria-live="polite" aria-atomic="false"></div>
 <div class="boot" id="boot" aria-label="NOVA website startup">
@@ -162,7 +185,7 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
     <a class="brand" href="#top" aria-label="NOVA home"><span class="brand-mark">✦</span><span>NOVA</span></a>
     <nav class="navlinks" aria-label="Main navigation">
       <a href="#features">Features</a><a href="#get-nova">Get NOVA</a><a href="#faq">FAQ</a>
-      <a class="nav-cta" href="https://kaidevious.github.io/NOVA-OS/">Launch NOVA <span aria-hidden="true">↗</span></a>
+      <button class="update-btn" id="websiteUpdater" type="button" aria-label="Check for NOVA website updates"><span class="update-dot"></span><span id="updaterLabel">Website updater</span></button>\n      <a class="nav-cta" href="https://kaidevious.github.io/NOVA-OS/">Launch NOVA <span aria-hidden="true">↗</span></a>
     </nav>
   </div>
 </header>
@@ -235,6 +258,15 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
         <article class="feature"><div class="feature-icon">✧</div><h3>Private by design, clearly explained</h3><p>NOVA's private launch interface is a simple workspace feature, not an anonymous proxy or network privacy tool.</p></article>
       </div>
     </section>
+
+    <section aria-label="NOVA quick links">
+      <div class="section-head"><div class="kicker">QUICK ACCESS</div><h2>Your next stop is one click away.</h2><p>Jump straight into the NOVA experience or explore the project behind it.</p></div>
+      <div class="quick-grid">
+        <a class="quick-card" href="https://kaidevious.github.io/NOVA-OS/"><span class="quick-symbol">✦</span><span><strong>Launch NOVA OS</strong><small>Open your workspace</small></span></a>
+        <a class="quick-card" href="https://github.com/KaiDevious/NOVA-OS"><span class="quick-symbol">⌘</span><span><strong>Project source</strong><small>Explore the code on GitHub</small></span></a>
+        <a class="quick-card" href="#features"><span class="quick-symbol">◈</span><span><strong>Explore features</strong><small>See what NOVA can do</small></span></a>
+      </div>
+    </section>
     <section id="get-nova">
       <div class="get">
         <div class="get-panel">
@@ -275,7 +307,44 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
   function finish(){if(closed)return;closed=true;if(timer)clearTimeout(timer);boot.classList.add('done');}
   function next(){if(closed)return;if(index<lines.length){log.textContent=lines[index];fill.style.width=((index+1)/lines.length*100)+'%';index++;timer=setTimeout(next,260)}else timer=setTimeout(finish,350)}
 
-  // Local-only accent preference.
+
+  // Website updater: compare the deployed build marker with this loaded page.
+  const updater=document.getElementById('websiteUpdater'),updaterLabel=document.getElementById('updaterLabel');
+  const localBuild=document.querySelector('meta[name="nova-site-build"]')?.content||'';
+  let updateAvailable=false,checking=false;
+  updater.addEventListener('click',async()=>{
+    if(updateAvailable){notify('Applying NOVA website update…');location.reload();return}
+    if(checking)return;
+    checking=true;updater.disabled=true;updaterLabel.textContent='Checking…';updater.classList.remove('error','ready');
+    try{
+      const freshUrl=new URL(location.href);freshUrl.searchParams.set('nova_update_check',Date.now().toString());
+      const response=await fetch(freshUrl.toString(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
+      if(!response.ok)throw new Error('Website check failed ('+response.status+')');
+      const html=await response.text();
+      const remoteDoc=new DOMParser().parseFromString(html,'text/html');
+      const remoteBuild=remoteDoc.querySelector('meta[name="nova-site-build"]')?.content||'';
+      if(!remoteBuild)throw new Error('Could not read the website version.');
+      if(remoteBuild!==localBuild){
+        updateAvailable=true;updater.classList.add('ready');updaterLabel.textContent='Update ready · Reload';
+        updater.setAttribute('aria-label','A NOVA website update is ready. Reload to apply.');
+        notify('A new NOVA website version is ready.');
+      }else{
+        updaterLabel.textContent='Website is up to date';notify('You are already on the latest website version.');
+        setTimeout(()=>{if(!updateAvailable)updaterLabel.textContent='Website updater'},2600);
+      }
+    }catch(error){updater.classList.add('error');updaterLabel.textContent='Check failed · Retry';notify(error.message||'Could not check for updates.')}
+    finally{checking=false;updater.disabled=false}
+  });
+  // Reading progress and quick return control.
+  const progress=document.getElementById('siteProgress'),backToTop=document.getElementById('backToTop');
+  function updateScrollUI(){
+    const max=document.documentElement.scrollHeight-innerHeight;
+    progress.style.width=(max>0?Math.min(100,scrollY/max*100):0)+'%';
+    backToTop.classList.toggle('visible',scrollY>520);
+  }
+  addEventListener('scroll',updateScrollUI,{passive:true});addEventListener('resize',updateScrollUI);updateScrollUI();
+  backToTop.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+\n  // Local-only accent preference.
   const themeButtons=[...document.querySelectorAll('[data-theme-choice]')];
   function setTheme(theme){
     if(!['violet','ice','rose'].includes(theme))theme='violet';
