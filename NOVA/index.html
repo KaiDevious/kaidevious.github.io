@@ -307,6 +307,8 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
   const lines=['Loading NOVA visual identity…','Preparing product overview…','Checking app destination…','Welcome to NOVA.'];
   let index=0,timer=null,closed=false;
   function finish(){if(closed)return;closed=true;if(timer)clearTimeout(timer);boot.classList.add('done');}
+  // Fail open if startup animation code stalls or a later UI feature throws.
+  const bootFailsafe=setTimeout(finish,5000);
   function next(){if(closed)return;if(index<lines.length){log.textContent=lines[index];fill.style.width=((index+1)/lines.length*100)+'%';index++;timer=setTimeout(next,260)}else timer=setTimeout(finish,350)}
 
 
@@ -346,7 +348,8 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
   }
   addEventListener('scroll',updateScrollUI,{passive:true});addEventListener('resize',updateScrollUI);updateScrollUI();
   backToTop.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
-\n  // Local-only accent preference.
+
+  // Local-only accent preference.
   const themeButtons=[...document.querySelectorAll('[data-theme-choice]')];
   function setTheme(theme){
     if(!['violet','ice','rose'].includes(theme))theme='violet';
@@ -380,6 +383,8 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
   });
 
   document.getElementById('bootSkip').addEventListener('click',finish);
+  window.addEventListener('error',finish,{once:true});
+  window.addEventListener('unhandledrejection',finish,{once:true});
   document.addEventListener('keydown',finish,{once:true});
   document.addEventListener('pointerdown',function(e){if(!e.target.closest('#bootSkip'))finish()},{once:true});
   try{if(sessionStorage.getItem('nova-site-visited')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else{sessionStorage.setItem('nova-site-visited','1');next()}}catch(e){next()}
