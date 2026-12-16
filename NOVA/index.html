@@ -340,10 +340,16 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
     if(checking)return;
     checking=true;updater.disabled=true;updaterLabel.textContent='Checking…';updater.classList.remove('error','ready');
     try{
-      const freshUrl=new URL(location.href);freshUrl.searchParams.set('nova_update_check',Date.now().toString());
-      const response=await fetch(freshUrl.toString(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
-      if(!response.ok)throw new Error('Website check failed ('+response.status+')');
-      const html=await response.text();
+      const freshUrl=new URL(location.pathname,location.origin);
+      freshUrl.searchParams.set('nova_update_check',Date.now().toString());
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),9000);
+      let response,html;
+      try{
+        response=await fetch(freshUrl.toString(),{cache:'no-store',signal:controller.signal});
+        if(!response.ok)throw new Error('Website check failed ('+response.status+').');
+        html=await response.text();
+      }finally{clearTimeout(timeout)}
       const remoteDoc=new DOMParser().parseFromString(html,'text/html');
       const remoteBuild=remoteDoc.querySelector('meta[name="nova-site-build"]')?.content||'';
       if(!remoteBuild)throw new Error('Could not read the website version.');
@@ -355,7 +361,7 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
         updaterLabel.textContent='Website is up to date';notify('You are already on the latest website version.');
         setTimeout(()=>{if(!updateAvailable)updaterLabel.textContent='Website updater'},2600);
       }
-    }catch(error){updater.classList.add('error');updaterLabel.textContent='Check failed · Retry';notify(error.message||'Could not check for updates.')}
+    }catch(error){updater.classList.add('error');updaterLabel.textContent=error.name==='AbortError'?'Timed out · Retry':'Check failed · Retry';notify(error.name==='AbortError'?'Update check timed out. Please retry.':(error.message||'Could not check for updates.'))}
     finally{checking=false;updater.disabled=false}
   });
   // Reading progress and quick return control.
