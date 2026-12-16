@@ -108,7 +108,7 @@ footer{margin-top:30px;border-top:1px solid var(--line);padding:26px 0 38px;colo
 .boot-log span{color:#c6a6ff}
 .boot-track{height:3px;margin-top:16px;border-radius:5px;background:#21182d;overflow:hidden}
 .boot-fill{height:100%;width:0;background:linear-gradient(90deg,#7442ba,#c4a0ff);transition:width .25s}
-.boot-controls{display:flex;align-items:center;gap:18px;margin-top:19px}.boot-skip{border:0;background:none;color:#766989;font:11px var(--mono);cursor:pointer}.boot-sound,.sound-toggle{border:1px solid rgba(193,160,255,.24);border-radius:9px;background:rgba(151,93,255,.08);color:#cdb2ff;padding:8px 11px;font:10px var(--mono);letter-spacing:.04em;cursor:pointer}.boot-sound[aria-pressed="true"],.sound-toggle[aria-pressed="true"]{border-color:#a879ff;background:rgba(151,93,255,.2);color:#eadcff}.sound-toggle{white-space:nowrap;padding:8px 10px}.sound-toggle span{font:600 10px var(--mono)}@media(max-width:760px){.sound-toggle{padding:7px 8px}.sound-toggle span{display:none}}
+.boot-controls{display:flex;align-items:center;gap:18px;margin-top:19px}.boot-skip{border:0;background:none;color:#766989;font:11px var(--mono);cursor:pointer}.boot-sound{display:none}.boot.audio-blocked .boot-sound{display:inline-flex}.sound-toggle{border:1px solid rgba(193,160,255,.24);border-radius:9px;background:rgba(151,93,255,.08);color:#cdb2ff;padding:8px 11px;font:10px var(--mono);letter-spacing:.04em;cursor:pointer}.boot-sound[aria-pressed="true"],.sound-toggle[aria-pressed="true"]{border-color:#a879ff;background:rgba(151,93,255,.2);color:#eadcff}.sound-toggle{white-space:nowrap;padding:8px 10px}.sound-toggle span{font:600 10px var(--mono)}@media(max-width:760px){.sound-toggle{padding:7px 8px}.sound-toggle span{display:none}}
 @media(max-width:760px){.navlinks{gap:14px}.navlinks a:not(.nav-cta){display:none}.hero{padding:80px 0 65px}.screen{min-height:300px}.screen-body{grid-template-columns:115px 1fr;min-height:260px}.mock-side{padding:15px 8px}.mock-main{padding:24px 17px}.mock-tiles{gap:6px}.tile{padding:9px;min-height:90px}.features{grid-template-columns:1fr 1fr}.get{grid-template-columns:1fr}.faq{grid-template-columns:1fr}}
 @media(max-width:480px){.wrap{width:min(100% - 28px,1120px)}.nav{height:60px}.nav-cta{padding:8px 11px;font-size:12px}.brand{font-size:17px}.hero{padding-top:68px}.hero-copy{font-size:14px}.preview-wrap{padding-bottom:45px}.screen-body{grid-template-columns:1fr}.mock-side{display:none}.screen{min-height:270px}.mock-main{padding:23px 16px}.mock-tiles{grid-template-columns:repeat(3,1fr)}.features{grid-template-columns:1fr}.feature{min-height:0}.get-panel{padding:23px}section{padding:55px 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
@@ -307,16 +307,28 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
   const lines=['Loading NOVA visual identity…','Preparing product overview…','Checking app destination…','Welcome to NOVA.'];
   let index=0,timer=null,closed=false;
   // Original NOVA interface sounds synthesized locally with Web Audio.
-  let audio=null,soundOn=false;
-  try{soundOn=localStorage.getItem('nova-site-sound')==='on'}catch(e){}
+  let audio=null,soundOn=true;
+  // Auto-play is the default. Only a deliberate opt-out is remembered.
+  try{soundOn=localStorage.getItem('nova-site-sound-choice')!=='off'}catch(e){}
   function audioReady(){if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;audio=new AC()}if(audio.state==='suspended')audio.resume();return !!audio}
   function note(freq,duration,delay=0,volume=.035,wave='sine'){if(!soundOn||!audioReady()||!audio)return;const start=audio.currentTime+delay,osc=audio.createOscillator(),gain=audio.createGain();osc.type=wave;osc.frequency.setValueAtTime(freq,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.018);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+duration+.025)}
   function sfx(kind){if(!soundOn)return;if(kind==='boot'){note(196,.28,0,.035);note(293.66,.32,.13,.027);note(392,.42,.27,.025)}else if(kind==='tick'){note(660,.055,0,.014,'triangle')}else if(kind==='success'){note(523.25,.18,0,.025);note(659.25,.2,.12,.024);note(783.99,.34,.24,.025)}else if(kind==='click'){note(440,.045,0,.012,'triangle')}else if(kind==='hover'){note(740,.035,0,.006)}}
-  function setSound(enabled){soundOn=enabled;try{localStorage.setItem('nova-site-sound',enabled?'on':'off')}catch(e){};['bootSound','soundToggle'].forEach(id=>{const b=document.getElementById(id);if(!b)return;b.setAttribute('aria-pressed',String(enabled));if(id==='bootSound')b.textContent=enabled?'♫ SOUND ON':'♫ ENABLE SOUND';else{document.getElementById('soundLabel').textContent=enabled?'Sound on':'Sound off';b.setAttribute('aria-label',enabled?'Disable NOVA sound effects':'Enable NOVA sound effects')}});if(enabled){audioReady();sfx('boot')}}
+  function setSound(enabled){soundOn=enabled;try{localStorage.setItem('nova-site-sound-choice',enabled?'on':'off')}catch(e){};['bootSound','soundToggle'].forEach(id=>{const b=document.getElementById(id);if(!b)return;b.setAttribute('aria-pressed',String(enabled));if(id==='bootSound')b.textContent=enabled?'♫ SOUND ON':'♫ ENABLE SOUND';else{document.getElementById('soundLabel').textContent=enabled?'Sound on':'Sound off';b.setAttribute('aria-label',enabled?'Disable NOVA sound effects':'Enable NOVA sound effects')}});if(enabled){audioReady();sfx('boot')}}
+  function startAutomaticAudio(){
+    if(!soundOn)return;
+    const available=audioReady();
+    if(!available)return;
+    const context=audio;
+    const unlock=()=>{if(context.state!=='running')context.resume().then(()=>{if(context.state==='running'){boot.classList.remove('audio-blocked');sfx('boot')}}).catch(()=>{})};
+    try{const attempt=context.resume();if(attempt&&attempt.then)attempt.then(()=>{if(context.state==='running'){boot.classList.remove('audio-blocked');sfx('boot')}}).catch(()=>{});}catch(e){}
+    setTimeout(()=>{if(context.state!=='running')boot.classList.add('audio-blocked')},700);
+    addEventListener('pointerdown',unlock,{once:true,capture:true});
+    addEventListener('keydown',unlock,{once:true,capture:true});
+  }
   function finish(){if(closed)return;closed=true;if(timer)clearTimeout(timer);boot.classList.add('done');}
   // Fail open if startup animation code stalls or a later UI feature throws.
   const bootFailsafe=setTimeout(finish,5000);
-  function next(){if(closed)return;if(index<lines.length){log.textContent=lines[index];fill.style.width=((index+1)/lines.length*100)+'%';sfx(index===0?'boot':'tick');index++;timer=setTimeout(next,260)}else{sfx('success');timer=setTimeout(finish,350)}}
+  function next(){if(closed)return;if(index<lines.length){log.textContent=lines[index];fill.style.width=((index+1)/lines.length*100)+'%';if(audio&&audio.state==='running')sfx('tick');index++;timer=setTimeout(next,260)}else{sfx('success');timer=setTimeout(finish,350)}}
 
 
   // Website updater: compare the deployed build marker with this loaded page.
@@ -392,6 +404,7 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
   document.getElementById('bootSound').addEventListener('click',()=>setSound(!soundOn));
   document.getElementById('soundToggle').addEventListener('click',()=>setSound(!soundOn));
   setSound(soundOn);
+  startAutomaticAudio();
   document.addEventListener('click',e=>{if(e.target.closest('button,a,summary,.swatch')&&!e.target.closest('#bootSound,#soundToggle'))sfx('click')},{capture:true});
   document.addEventListener('pointerover',e=>{if(e.target.closest('button,a,summary,.swatch'))sfx('hover')},{passive:true});
   document.getElementById('bootSkip').addEventListener('click',()=>{sfx('click');finish()});
