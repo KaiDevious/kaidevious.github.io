@@ -142,9 +142,11 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
 .toast.show{opacity:1;transform:translateY(0)}
 @media(max-width:760px){.theme-lab{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
-\n</style>
+
+</style>
 </head>
-<body data-theme="violet">\n<a class="skip-link" href="#main-content">Skip to content</a>
+<body data-theme="violet">
+<a class="skip-link" href="#main-content">Skip to content</a>
 <div class="nova-notifs" id="novaNotifs" aria-live="polite" aria-atomic="false"></div>
 <div class="boot" id="boot" aria-label="NOVA website startup">
   <div class="boot-inner">
@@ -164,8 +166,8 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
     </nav>
   </div>
 </header>
-<main id="main-content">
-  <div class="wrap">
+<main id="top">
+  <div class="wrap" id="main-content">
     <section class="hero">
       <div class="eyebrow"><i></i> YOUR SPACE. YOUR WAY.</div>
       <div class="wordmark" aria-label="NOVA">NOVA</div>
@@ -253,12 +255,14 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
     </section>
     <section id="faq">
       <div class="section-head"><div class="kicker">GOOD TO KNOW</div><h2>A few quick answers.</h2></div>
-      <div class="faq-tools"><input class="faq-search" id="faqSearch" type="search" placeholder="Search questions…" aria-label="Search frequently asked questions"></div>\n      <div class="faq" id="faqList">
+      <div class="faq-tools"><input class="faq-search" id="faqSearch" type="search" placeholder="Search questions…" aria-label="Search frequently asked questions"></div>
+      <div class="faq" id="faqList">
         <details><summary>Is NOVA a website or an app?</summary><p>This is the NOVA product website. The actual NOVA workspace is a separate browser-based app that opens when you select Open NOVA.</p></details>
         <details><summary>Do I need to download anything?</summary><p>No download is required to use the browser version. An install or home-screen shortcut may be available depending on your browser and device.</p></details>
         <details><summary>Does NOVA work on Xbox?</summary><p>NOVA is designed for browser use and includes controller-friendly navigation. Some websites and browser features may behave differently in Xbox Edge.</p></details>
         <details><summary>Is NOVA the same project as kOS?</summary><p>No. NOVA is an independent project with its own branding, interface, and development.</p></details>
       </div>
+      <p class="faq-empty" id="faqEmpty">No matching questions. Try a different search.</p>
     </section>
   </div>
 </main>
@@ -303,7 +307,8 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
     try{await navigator.clipboard.writeText(url);notify('NOVA app link copied.')}
     catch(e){const field=document.createElement('textarea');field.value=url;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const copied=document.execCommand('copy');field.remove();notify(copied?'NOVA app link copied.':'Copy unavailable in this browser.')}
   });
-\n  document.getElementById('bootSkip').addEventListener('click',finish);
+
+  document.getElementById('bootSkip').addEventListener('click',finish);
   document.addEventListener('keydown',finish,{once:true});
   document.addEventListener('pointerdown',function(e){if(!e.target.closest('#bootSkip'))finish()},{once:true});
   try{if(sessionStorage.getItem('nova-site-visited')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else{sessionStorage.setItem('nova-site-visited','1');next()}}catch(e){next()}
