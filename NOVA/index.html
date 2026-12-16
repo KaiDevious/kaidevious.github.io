@@ -112,9 +112,39 @@ footer{margin-top:30px;border-top:1px solid var(--line);padding:26px 0 38px;colo
 @media(max-width:760px){.navlinks{gap:14px}.navlinks a:not(.nav-cta){display:none}.hero{padding:80px 0 65px}.screen{min-height:300px}.screen-body{grid-template-columns:115px 1fr;min-height:260px}.mock-side{padding:15px 8px}.mock-main{padding:24px 17px}.mock-tiles{gap:6px}.tile{padding:9px;min-height:90px}.features{grid-template-columns:1fr 1fr}.get{grid-template-columns:1fr}.faq{grid-template-columns:1fr}}
 @media(max-width:480px){.wrap{width:min(100% - 28px,1120px)}.nav{height:60px}.nav-cta{padding:8px 11px;font-size:12px}.brand{font-size:17px}.hero{padding-top:68px}.hero-copy{font-size:14px}.preview-wrap{padding-bottom:45px}.screen-body{grid-template-columns:1fr}.mock-side{display:none}.screen{min-height:270px}.mock-main{padding:23px 16px}.mock-tiles{grid-template-columns:repeat(3,1fr)}.features{grid-template-columns:1fr}.feature{min-height:0}.get-panel{padding:23px}section{padding:55px 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-</style>
+
+/* NOVA landing refresh: accessible personalization and utility panel */
+:root{--accent-soft:rgba(151,93,255,.12)}
+body[data-theme="ice"]{--purple:#79bfff;--lav:#b9e3ff;--deep:#2867a8;--glow:rgba(75,165,255,.2);--accent-soft:rgba(75,165,255,.12)}
+body[data-theme="rose"]{--purple:#ff8fc9;--lav:#ffc3e2;--deep:#a53d79;--glow:rgba(255,105,180,.18);--accent-soft:rgba(255,105,180,.1)}
+body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:rgba(151,93,255,.22);--accent-soft:rgba(151,93,255,.12)}
+.theme-lab{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin:0 auto 28px}
+.lab-card{padding:22px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,rgba(24,18,36,.92),rgba(13,10,19,.94))}
+.lab-card h3{font-size:15px;letter-spacing:-.02em}
+.lab-card p{margin-top:6px;color:var(--muted);font-size:12px}
+.swatches{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.swatch{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#0d0a13;color:var(--text);font-size:12px;cursor:pointer}
+.swatch[aria-pressed="true"]{border-color:var(--purple);box-shadow:0 0 0 2px var(--accent-soft)}
+.swatch i{width:12px;height:12px;border-radius:50%;background:var(--swatch)}
+.clock-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px}
+.clock-time{font:600 clamp(24px,4vw,34px) var(--mono);letter-spacing:-.06em;color:var(--lav);font-variant-numeric:tabular-nums}
+.clock-date{color:var(--muted);font:11px var(--mono);text-align:right}
+.lab-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mini-action{padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:rgba(151,93,255,.08);color:var(--lav);font-size:11px;font-weight:700;cursor:pointer}
+.mini-action:hover{border-color:var(--purple);background:var(--accent-soft)}
+.faq-tools{display:flex;gap:10px;align-items:center;margin:0 0 14px}
+.faq-search{width:min(360px,100%);padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#100c18;color:var(--text);font:13px var(--font);outline:none}
+.faq-search:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--accent-soft)}
+.faq-empty{display:none;padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:200;padding:10px 14px;border-radius:9px;background:var(--lav);color:#160d22;font-weight:700}
+.skip-link:focus{top:12px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:120;padding:12px 16px;border:1px solid rgba(193,160,255,.28);border-radius:11px;background:#171020;color:var(--text);box-shadow:0 12px 40px #0008;font-size:13px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:760px){.theme-lab{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+\n</style>
 </head>
-<body>
+<body data-theme="violet">\n<a class="skip-link" href="#main-content">Skip to content</a>
 <div class="nova-notifs" id="novaNotifs" aria-live="polite" aria-atomic="false"></div>
 <div class="boot" id="boot" aria-label="NOVA website startup">
   <div class="boot-inner">
@@ -134,7 +164,7 @@ footer{margin-top:30px;border-top:1px solid var(--line);padding:26px 0 38px;colo
     </nav>
   </div>
 </header>
-<main id="top">
+<main id="main-content">
   <div class="wrap">
     <section class="hero">
       <div class="eyebrow"><i></i> YOUR SPACE. YOUR WAY.</div>
@@ -171,6 +201,27 @@ footer{margin-top:30px;border-top:1px solid var(--line);padding:26px 0 38px;colo
         </div>
       </div>
     </div>
+
+    <section class="theme-lab" aria-label="NOVA quick tools">
+      <article class="lab-card">
+        <div class="kicker">MAKE IT YOURS</div>
+        <h3>Choose your NOVA accent.</h3>
+        <p>Preview a different color atmosphere for this website. Your choice is saved on this device.</p>
+        <div class="swatches" role="group" aria-label="Choose accent theme">
+          <button class="swatch" type="button" data-theme-choice="violet" aria-pressed="true"><i style="--swatch:#a879ff"></i> Violet</button>
+          <button class="swatch" type="button" data-theme-choice="ice" aria-pressed="false"><i style="--swatch:#79bfff"></i> Ice</button>
+          <button class="swatch" type="button" data-theme-choice="rose" aria-pressed="false"><i style="--swatch:#ff8fc9"></i> Rose</button>
+        </div>
+      </article>
+      <article class="lab-card">
+        <div class="kicker">YOUR LOCAL TIME</div>
+        <div class="clock-row"><div><h3>Right now</h3><div class="clock-time" id="localClock" aria-live="off">--:--:--</div></div><div class="clock-date" id="localDate">Loading date…</div></div>
+        <div class="lab-actions">
+          <button class="mini-action" id="copyLaunch" type="button">Copy NOVA link</button>
+          <a class="mini-action" href="https://github.com/KaiDevious/NOVA-OS">View source ↗</a>
+        </div>
+      </article>
+    </section>
     <section id="features">
       <div class="section-head"><div class="kicker">THE NOVA EXPERIENCE</div><h2>Everything starts in one place.</h2><p>A lightweight, browser-based desktop designed around quick access, playful details, and a calm purple atmosphere.</p></div>
       <div class="features">
@@ -202,7 +253,7 @@ footer{margin-top:30px;border-top:1px solid var(--line);padding:26px 0 38px;colo
     </section>
     <section id="faq">
       <div class="section-head"><div class="kicker">GOOD TO KNOW</div><h2>A few quick answers.</h2></div>
-      <div class="faq">
+      <div class="faq-tools"><input class="faq-search" id="faqSearch" type="search" placeholder="Search questions…" aria-label="Search frequently asked questions"></div>\n      <div class="faq" id="faqList">
         <details><summary>Is NOVA a website or an app?</summary><p>This is the NOVA product website. The actual NOVA workspace is a separate browser-based app that opens when you select Open NOVA.</p></details>
         <details><summary>Do I need to download anything?</summary><p>No download is required to use the browser version. An install or home-screen shortcut may be available depending on your browser and device.</p></details>
         <details><summary>Does NOVA work on Xbox?</summary><p>NOVA is designed for browser use and includes controller-friendly navigation. Some websites and browser features may behave differently in Xbox Edge.</p></details>
@@ -219,7 +270,40 @@ footer{margin-top:30px;border-top:1px solid var(--line);padding:26px 0 38px;colo
   let index=0,timer=null,closed=false;
   function finish(){if(closed)return;closed=true;if(timer)clearTimeout(timer);boot.classList.add('done');}
   function next(){if(closed)return;if(index<lines.length){log.textContent=lines[index];fill.style.width=((index+1)/lines.length*100)+'%';index++;timer=setTimeout(next,260)}else timer=setTimeout(finish,350)}
-  document.getElementById('bootSkip').addEventListener('click',finish);
+
+  // Local-only accent preference.
+  const themeButtons=[...document.querySelectorAll('[data-theme-choice]')];
+  function setTheme(theme){
+    if(!['violet','ice','rose'].includes(theme))theme='violet';
+    document.body.dataset.theme=theme;
+    themeButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===theme)));
+    try{localStorage.setItem('nova-site-theme',theme)}catch(e){}
+  }
+  let savedTheme='violet';try{savedTheme=localStorage.getItem('nova-site-theme')||'violet'}catch(e){}
+  setTheme(savedTheme);
+  themeButtons.forEach(button=>button.addEventListener('click',()=>setTheme(button.dataset.themeChoice)));
+  // Live local clock and date, updated once per second.
+  const clock=document.getElementById('localClock'),date=document.getElementById('localDate');
+  const timeFormatter=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const dateFormatter=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+  function updateClock(){const now=new Date();clock.textContent=timeFormatter.format(now);date.textContent=dateFormatter.format(now)}
+  updateClock();setInterval(updateClock,1000);
+  // Searchable FAQ.
+  const faqSearch=document.getElementById('faqSearch'),faqItems=[...document.querySelectorAll('#faqList details')],faqEmpty=document.getElementById('faqEmpty');
+  faqSearch.addEventListener('input',()=>{
+    const query=faqSearch.value.trim().toLowerCase();let shown=0;
+    faqItems.forEach(item=>{const match=item.textContent.toLowerCase().includes(query);item.hidden=!match;if(match)shown++});
+    faqEmpty.style.display=shown?'none':'block';
+  });
+  // Copy the app URL without leaving the landing page.
+  const toast=document.getElementById('siteToast');let toastTimer;
+  function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2400)}
+  document.getElementById('copyLaunch').addEventListener('click',async()=>{
+    const url='https://kaidevious.github.io/NOVA-OS/';
+    try{await navigator.clipboard.writeText(url);notify('NOVA app link copied.')}
+    catch(e){const field=document.createElement('textarea');field.value=url;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const copied=document.execCommand('copy');field.remove();notify(copied?'NOVA app link copied.':'Copy unavailable in this browser.')}
+  });
+\n  document.getElementById('bootSkip').addEventListener('click',finish);
   document.addEventListener('keydown',finish,{once:true});
   document.addEventListener('pointerdown',function(e){if(!e.target.closest('#bootSkip'))finish()},{once:true});
   try{if(sessionStorage.getItem('nova-site-visited')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else{sessionStorage.setItem('nova-site-visited','1');next()}}catch(e){next()}
