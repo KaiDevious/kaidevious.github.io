@@ -144,15 +144,7 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 
 
-/* Website updater + navigation polish */
 .site-progress{position:fixed;inset:0 auto auto 0;z-index:60;height:3px;width:0;background:linear-gradient(90deg,#7541c5,#cbb0ff);box-shadow:0 0 14px rgba(174,127,255,.55);transition:width .08s linear}
-.update-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid rgba(193,160,255,.24);border-radius:10px;background:rgba(151,93,255,.08);color:#d8c2ff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .18s,border-color .18s,transform .18s}
-.update-btn:hover{transform:translateY(-1px);background:rgba(151,93,255,.16);border-color:rgba(193,160,255,.52)}
-.update-btn:disabled{opacity:.65;cursor:wait;transform:none}
-.update-btn .update-dot{width:7px;height:7px;border-radius:50%;background:#a879ff;box-shadow:0 0 10px currentColor}
-.update-btn.ready{color:#b8f3d1;border-color:rgba(91,207,145,.45);background:rgba(45,155,94,.12)}
-.update-btn.ready .update-dot{background:#64dc9c}
-.update-btn.error .update-dot{background:#ff9b9b}
 .site-status{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 auto 30px;padding:11px 15px;border:1px solid rgba(172,132,232,.15);border-radius:12px;background:rgba(17,12,26,.62);color:var(--muted);font:10px var(--mono);letter-spacing:.05em}
 .site-status b{color:#b7f0ce;font-weight:600}
 .site-status i{width:6px;height:6px;border-radius:50%;background:#69d69b;box-shadow:0 0 9px #69d69b}
@@ -164,8 +156,8 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
 .quick-card small{display:block;margin-top:2px;color:var(--muted);font-size:11px}
 .top-button{position:fixed;right:20px;bottom:20px;z-index:30;width:42px;height:42px;border:1px solid rgba(193,160,255,.28);border-radius:13px;background:rgba(20,14,30,.9);color:var(--lav);font-size:18px;box-shadow:0 8px 30px #0007;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
 .top-button.visible{opacity:1;pointer-events:auto;transform:translateY(0)}
-@media(max-width:760px){.nav{gap:10px}.navlinks{gap:8px}.update-btn{padding:8px 9px;font-size:10px}.nav-cta{padding:8px 10px;font-size:11px}.quick-grid{grid-template-columns:1fr}}
-@media(max-width:480px){.navlinks{gap:6px}.update-btn{font-size:0;gap:6px}.update-btn .update-dot{width:8px;height:8px}.nav-cta{font-size:10px}.site-status{font-size:9px}}
+@media(max-width:760px){.nav{gap:10px}.navlinks{gap:8px}.nav-cta{padding:8px 10px;font-size:11px}.quick-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.navlinks{gap:6px}.nav-cta{font-size:10px}.site-status{font-size:9px}}
 \n</style>
 </head>
 <body data-theme="violet">\n<div class="site-progress" id="siteProgress" aria-hidden="true"></div>
@@ -185,7 +177,7 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
     <a class="brand" href="#top" aria-label="NOVA home"><span class="brand-mark">✦</span><span>NOVA</span></a>
     <nav class="navlinks" aria-label="Main navigation">
       <a href="#features">Features</a><a href="#get-nova">Get NOVA</a><a href="#faq">FAQ</a>
-      <button class="sound-toggle" id="soundToggle" type="button" aria-label="Enable NOVA sound effects" aria-pressed="false">♫ <span id="soundLabel">Sound off</span></button><button class="update-btn" id="websiteUpdater" type="button" aria-label="Check for NOVA website updates"><span class="update-dot"></span><span id="updaterLabel">Website updater</span></button>\n      <a class="nav-cta" href="https://kaidevious.github.io/NOVA-OS/">Launch NOVA <span aria-hidden="true">↗</span></a>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-label="Enable NOVA sound effects" aria-pressed="false">♫ <span id="soundLabel">Sound off</span></button>      <a class="nav-cta" href="https://kaidevious.github.io/NOVA-OS/">Launch NOVA <span aria-hidden="true">↗</span></a>
     </nav>
   </div>
 </header>
@@ -331,39 +323,6 @@ body[data-theme="violet"]{--purple:#a879ff;--lav:#d1b5ff;--deep:#6536b8;--glow:r
   function next(){if(closed)return;if(index<lines.length){log.textContent=lines[index];fill.style.width=((index+1)/lines.length*100)+'%';if(audio&&audio.state==='running')sfx('tick');index++;timer=setTimeout(next,260)}else{sfx('success');timer=setTimeout(finish,350)}}
 
 
-  // Website updater: compare the deployed build marker with this loaded page.
-  const updater=document.getElementById('websiteUpdater'),updaterLabel=document.getElementById('updaterLabel');
-  const localBuild=document.querySelector('meta[name="nova-site-build"]')?.content||'';
-  let updateAvailable=false,checking=false;
-  updater.addEventListener('click',async()=>{
-    if(updateAvailable){notify('Applying NOVA website update…');location.reload();return}
-    if(checking)return;
-    checking=true;updater.disabled=true;updaterLabel.textContent='Checking…';updater.classList.remove('error','ready');
-    try{
-      const freshUrl=new URL(location.pathname,location.origin);
-      freshUrl.searchParams.set('nova_update_check',Date.now().toString());
-      const controller=new AbortController();
-      const timeout=setTimeout(()=>controller.abort(),9000);
-      let response,html;
-      try{
-        response=await fetch(freshUrl.toString(),{cache:'no-store',signal:controller.signal});
-        if(!response.ok)throw new Error('Website check failed ('+response.status+').');
-        html=await response.text();
-      }finally{clearTimeout(timeout)}
-      const remoteDoc=new DOMParser().parseFromString(html,'text/html');
-      const remoteBuild=remoteDoc.querySelector('meta[name="nova-site-build"]')?.content||'';
-      if(!remoteBuild)throw new Error('Could not read the website version.');
-      if(remoteBuild!==localBuild){
-        updateAvailable=true;updater.classList.add('ready');updaterLabel.textContent='Update ready · Reload';
-        updater.setAttribute('aria-label','A NOVA website update is ready. Reload to apply.');
-        notify('A new NOVA website version is ready.');
-      }else{
-        updaterLabel.textContent='Website is up to date';notify('You are already on the latest website version.');
-        setTimeout(()=>{if(!updateAvailable)updaterLabel.textContent='Website updater'},2600);
-      }
-    }catch(error){updater.classList.add('error');updaterLabel.textContent=error.name==='AbortError'?'Timed out · Retry':'Check failed · Retry';notify(error.name==='AbortError'?'Update check timed out. Please retry.':(error.message||'Could not check for updates.'))}
-    finally{checking=false;updater.disabled=false}
-  });
   // Reading progress and quick return control.
   const progress=document.getElementById('siteProgress'),backToTop=document.getElementById('backToTop');
   function updateScrollUI(){
